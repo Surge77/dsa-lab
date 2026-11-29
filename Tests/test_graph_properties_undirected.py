@@ -115,6 +115,14 @@ def test_minimum_cut_regression():
     assert adv.minimum_cut(graph) == 6  # vertex 2 alone: 3 + 2 + 1
 
 
+def test_minimum_cut_rejects_negative_weights():
+    graph = UndirectedWeightedGraph(3)
+    graph.add_edge(0, 1, 2)
+    graph.add_edge(1, 2, -1)
+    with pytest.raises(ValueError, match="non-negative"):
+        adv.minimum_cut(graph)
+
+
 def test_re_adding_an_edge_with_another_weight_is_ignored():
     graph = UndirectedWeightedGraph(2)
     graph.add_edge(0, 1, 5)
