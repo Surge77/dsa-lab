@@ -1,4 +1,4 @@
-# 📚 Doubly Linked List — Python Implementation
+# Doubly Linked List — Python Implementation
 
 A **Doubly Linked List** is a linear data structure where each node points both **forward** and **backward**, enabling efficient two-way traversal.
 
@@ -6,7 +6,7 @@ This implementation is part of the `dsa-lab` project and focuses on clean code, 
 
 ---
 
-## 📌 Features
+## Features
 
 - Two-way navigation (`next` and `prev`)
 - Constant-time insertion/removal at head or tail
@@ -15,7 +15,7 @@ This implementation is part of the `dsa-lab` project and focuses on clean code, 
 
 ---
 
-## 🧱 Node Structure
+## Node Structure
 
 Each node stores:
 - `value`: The actual data
@@ -24,7 +24,7 @@ Each node stores:
 
 ---
 
-## ✅ Supported Operations
+## Supported Operations
 
 | Method            | Description                                | Time Complexity |
 |-------------------|--------------------------------------------|-----------------|
@@ -42,7 +42,7 @@ Each node stores:
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 ```python
 dll = DoublyLinkedList()

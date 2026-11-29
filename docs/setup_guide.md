@@ -1,112 +1,47 @@
-# Python Environment and Project Setup Guide
+# Setup Guide
 
-## Project Setup (setup.py)
+## Requirements
 
-The `setup.py` file in this project serves several important purposes:
+Python 3.11 or newer. The library has no runtime dependencies.
 
-### What the Setup File Does
+## Install
 
-1. **Package Management**
-   - Uses `setuptools` to make our code installable as a Python package
-   - Automatically discovers all packages using `find_packages()`
-   - Makes the code importable from anywhere in your system once installed
+Use a virtual environment so the pinned development tools do not mix with other projects:
 
-2. **Project Metadata**
-   ```python
-   name="dsa_lab"      # Package name used for installation
-   version="0.1"                # Project version for tracking updates
-   packages=find_packages()     # Automatically finds all Python packages
-   install_requires=[]          # List project dependencies here
-   ```
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install --require-hashes -r requirements-dev.txt
+python -m pip install --no-deps -e .
+```
 
-3. **Author Information**
-   - Includes author name and contact information
-   - Provides project description and keywords
-   - Helps with package distribution and documentation
+The first command installs pytest, pytest-cov and ruff at the exact versions in the hash-locked
+`requirements-dev.txt`. The second installs the package in editable mode, without dependencies, so that
+`dsa-drill` is on your `PATH` and edits take effect immediately.
 
-### Why We Need It
+The package is configured in `pyproject.toml`; there is no `setup.py`.
 
-1. **Proper Import Structure**
-   - Enables Python to find and import modules correctly
-   - Maintains clean import statements in code
-   - Prevents import-related issues when running tests
+## Without installing
 
-2. **Development Benefits**
-   - Makes the project installable in "editable" mode (`pip install -e .`)
-   - Ensures consistent behavior across different environments
-   - Simplifies dependency management
+`conftest.py` adds the repository root to `sys.path`, so these work in a fresh checkout:
 
-## Environment PATH Setup
+```bash
+python drill.py
+python -m pytest
+```
 
-### Why Configure PATH?
+Imports always start from a top-level folder, for example:
 
-1. **Module Accessibility**
-   - Allows Python to find your project modules
-   - Enables imports from any directory
-   - Prevents "ModuleNotFoundError" issues
+```python
+from Non_Linear.trees.bst import BST
+from Sorting.efficient.quick_sort import quick_sort
+```
 
-2. **Test Execution**
-   - Ensures tests can import project modules
-   - Maintains consistent import paths
-   - Simplifies test organization
+## Common problems
 
-### How to Configure PATH
-
-1. **Temporary Method (Command Line)**
-   ```powershell
-   # Windows PowerShell
-   $env:PYTHONPATH = "C:\Users\tdmne\Desktop\experiments\dsa-lab"
-   ```
-
-2. **Permanent Method (System Environment)**
-   - Open System Properties → Advanced → Environment Variables
-   - Add/Edit PYTHONPATH variable
-   - Add project root path: `C:\Users\tdmne\Desktop\experiments\dsa-lab`
-
-3. **Using .env File (Development)**
-   ```env
-   PYTHONPATH=C:\Users\tdmne\Desktop\experiments\dsa-lab
-   ```
-
-### Best Practices
-
-1. **Virtual Environment**
-   - Create a virtual environment for isolation:
-     ```powershell
-     python -m venv venv
-     .\venv\Scripts\Activate
-     ```
-   - Install project in editable mode:
-     ```powershell
-     pip install -e .
-     ```
-
-2. **Import Structure**
-   - Use absolute imports in your code
-   - Example:
-     ```python
-     from dsa_lab.data_structures import BinaryTree
-     ```
-   - Avoid relative imports when possible
-
-3. **Testing**
-   - Run tests from project root
-   - Use pytest's module import mechanism
-   - Keep test files in dedicated test directory
-
-## Common Issues and Solutions
-
-1. **ModuleNotFoundError**
-   - Verify PYTHONPATH includes project root
-   - Check virtual environment activation
-   - Ensure proper import statements
-
-2. **Import Issues**
-   - Use absolute imports
-   - Verify package installation (`pip list`)
-   - Check file/directory structure
-
-3. **Test Discovery Problems**
-   - Run tests from project root
-   - Use correct pytest command format
-   - Verify test file naming convention
+| Symptom | Cause and fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'Linear'` | You ran a script from inside a subfolder. Run it from the repository root, or install with `pip install -e .`. |
+| `dsa-drill needs a source checkout` | The package was installed without `-e`. The drill grades attempts with `Tests/`, which only exists in a checkout. |
+| `ERROR: Hashes are required in --require-hashes mode` | `requirements-dev.txt` was edited by hand. Regenerate it with `pip-compile` as described in `CONTRIBUTING.md`. |
+| A test is reported as `flaky` | Sleep sort depends on OS scheduling. CI runs `pytest -m "not flaky"`. |

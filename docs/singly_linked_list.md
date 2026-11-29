@@ -1,4 +1,4 @@
-# 🔗 Singly Linked List — Python Implementation Guide
+# Singly Linked List — Python Implementation Guide
 
 A **Singly Linked List** is a linear data structure where each element (node) points to the next. Unlike arrays, it does **not require contiguous memory** and allows **dynamic resizing**.
 
@@ -6,7 +6,7 @@ This document covers the implementation, operations, time complexities, and usag
 
 ---
 
-## 🧱 Node Structure
+## Node Structure
 
 Each node contains:
 - `value`: The actual data

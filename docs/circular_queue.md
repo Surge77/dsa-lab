@@ -1,11 +1,11 @@
-# 🔁 Circular Queue — Python (From Scratch)
+# Circular Queue — Python (From Scratch)
 
 A **Circular Queue** is a linear data structure that uses a fixed-size list in a circular fashion.  
 It solves the performance issue of `O(n)` dequeues in normal queues by wrapping `front` and `rear` pointers.
 
 ---
 
-## 🧠 Key Concepts
+## Key Concepts
 
 - **Fixed size**: All operations happen within a constant-size list
 - **Efficient**: All operations are O(1) using pointer arithmetic
@@ -13,7 +13,7 @@ It solves the performance issue of `O(n)` dequeues in normal queues by wrapping 
 
 ---
 
-## 🧩 Supported Operations
+## Supported Operations
 
 | Method         | Description                        | Time Complexity |
 |----------------|------------------------------------|-----------------|
@@ -27,7 +27,7 @@ It solves the performance issue of `O(n)` dequeues in normal queues by wrapping 
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 ```python
 from Linear.circular_queue import CircularQueue

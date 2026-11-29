@@ -1,4 +1,4 @@
-# 🧱 Stack — Python Implementation
+# Stack — Python Implementation
 
 A **Stack** is a linear data structure that follows the **LIFO** principle — **Last In, First Out**. The last element added is the first one to be removed.
 
@@ -6,7 +6,7 @@ This implementation is part of the `dsa-lab` project and emphasizes clean design
 
 ---
 
-## 📌 Features
+## Features
 
 - Built on top of Python's dynamic array (`list`)
 - Constant time operations for `push`, `pop`, `peek`, and `is_empty`
@@ -15,7 +15,7 @@ This implementation is part of the `dsa-lab` project and emphasizes clean design
 
 ---
 
-## ✅ Supported Operations
+## Supported Operations
 
 | Method        | Description                                 | Time Complexity |
 |---------------|---------------------------------------------|-----------------|
@@ -28,7 +28,7 @@ This implementation is part of the `dsa-lab` project and emphasizes clean design
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 ```python
 s = Stack()
