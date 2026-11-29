@@ -207,6 +207,10 @@ def minimum_cut(graph: UndirectedWeightedGraph) -> float:
         float: Minimum cut weight; 0 if the graph is disconnected or has fewer
         than two vertices.
 
+    Raises:
+        ValueError: If an edge weight is negative. The phase argument above relies
+        on connections only growing as A grows, which negative weights break.
+
     Time Complexity: O(V³)
     """
     V = graph.vertex_count()
@@ -223,6 +227,8 @@ def minimum_cut(graph: UndirectedWeightedGraph) -> float:
     for u in range(V):
         for i in range(len(graph.adj[u])):
             v, w = graph.adj[u].get(i)
+            if w < 0:
+                raise ValueError(f"minimum_cut needs non-negative weights; edge ({u}, {v}) has {w}")
             if u != v:
                 weight.get(u).set(v, weight.get(u).get(v) + w)
 
