@@ -7,19 +7,25 @@ name = "dsa-lab"
 version = "0.2.0"
 description = "Data structures and algorithms implemented from scratch, with a spaced-repetition drill system for revision."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "TEJAS", email = "tejasdeshmane66@gmail.com" }]
 keywords = ["data structures", "algorithms", "python", "interview prep", "spaced repetition"]
 classifiers = [
     "Intended Audience :: Education",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "License :: OSI Approved :: MIT License",
     "Topic :: Education",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.5"]
+# Exact versions; requirements-dev.txt is the hash-locked install used by CI.
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.5"]
 
 [project.scripts]
 dsa-drill = "drill:main"
@@ -55,7 +61,7 @@ skip_covered = true
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 # SIM is deliberately excluded. Its rules push explicit loops toward any()/all(),

@@ -157,13 +157,14 @@ hide behind a bespoke test file.
 No dependencies for the library itself.
 
 ```bash
-git clone <this repo> && cd dsa-lab
-python -m pip install -e ".[dev]"   # pytest, pytest-cov, ruff
+git clone https://github.com/Surge77/dsa-lab.git && cd dsa-lab
+python -m pip install --require-hashes -r requirements-dev.txt   # pytest, pytest-cov, ruff (pinned)
+python -m pip install --no-deps -e .
 python drill.py
 ```
 
-Python 3.10+. `conftest.py` puts the repo root on `sys.path`, so `python -m
-pytest` and `python drill.py` both work in a bare checkout with no install step.
+Python 3.11 or newer. `conftest.py` puts the repo root on `sys.path`, so `python -m
+pytest` and `python drill.py` also work in a bare checkout with no install step.
 
 See also [docs/setup_guide.md](docs/setup_guide.md).
 
