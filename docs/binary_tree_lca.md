@@ -12,9 +12,9 @@ LCA in simple words:
 
 - Which also means it's farthest from the root
 
-## 🪓 First Principles Breakdown
+## First Principles Breakdown
 
-## ✅ Principle 1: A node is an ancestor if both p and q exist in its subtree.
+## Principle 1: A node is an ancestor if both p and q exist in its subtree.
 
 A node is an ancestor of p and q if:
 
@@ -22,13 +22,13 @@ One is found in its left subtree and the other in the right, or
 
 The node itself is p or q, and the other exists in one of its subtrees.
 
-## ✅ Principle 2: Recursive Tree Traversal is optimal
+## Principle 2: Recursive Tree Traversal is optimal
 
 Binary trees are naturally recursive structures.
 
 We can recursively search both subtrees to find p and q.
 
-## ✅ Principle 3: Decision logic at each node
+## Principle 3: Decision logic at each node
 
 At every node:
 

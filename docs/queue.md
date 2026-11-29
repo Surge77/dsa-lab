@@ -1,4 +1,4 @@
-# 📦 Queue — Python Implementation (Scratch)
+# Queue — Python Implementation (Scratch)
 
 A **Queue** is a linear data structure that follows the **FIFO** principle — *First In, First Out*.  
 It’s used where order matters, and the first element added should be the first one processed.
@@ -7,7 +7,7 @@ This implementation is written **from scratch using Python lists**, as part of t
 
 ---
 
-## 🧠 Key Concepts
+## Key Concepts
 
 - **FIFO**: Items are added at the **rear** and removed from the **front**
 - **Use Cases**: Scheduling, buffering, BFS (Breadth-First Search), etc.
@@ -15,12 +15,12 @@ This implementation is written **from scratch using Python lists**, as part of t
 
 ---
 
-## ✅ Supported Operations
+## Supported Operations
 
 | Method          | Description                              | Time Complexity |
 |------------------|------------------------------------------|-----------------|
 | `enqueue(value)` | Add element to the **rear**              | O(1) amortized  |
-| `dequeue()`      | Remove and return element from **front** | O(n) ⚠️         |
+| `dequeue()`      | Remove and return element from **front** | O(n)         |
 | `peek()`         | View element at the **front**            | O(1)            |
 | `is_empty()`     | Check whether the queue is empty         | O(1)            |
 | `__len__()`      | Return number of elements in queue       | O(1)            |
@@ -28,7 +28,7 @@ This implementation is written **from scratch using Python lists**, as part of t
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 ```python
 from Linear.queue import Queue

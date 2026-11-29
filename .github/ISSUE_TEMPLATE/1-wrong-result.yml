@@ -1,0 +1,26 @@
+name: Wrong result
+description: A data structure or algorithm returns a wrong answer, or its documented complexity is wrong.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Module and function
+      placeholder: "Non_Linear/graphs/undirected/weighted/undirected_weighted_graph_advanced.py: minimum_cut"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Smallest input that shows it
+      description: Code that builds the input and calls the function.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

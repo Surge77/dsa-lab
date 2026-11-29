@@ -1,12 +1,12 @@
-# 🔹 HashSet (Custom Implementation)
+# HashSet (Custom Implementation)
 
 Custom implementation of a HashSet using **separate chaining** (list of lists). No built-in `set` or `dict` used.
 
 ---
 
-## 🔹 Class: `HashSet`
+## Class: `HashSet`
 
-### 🧱 Core Components:
+### Core Components:
 - Uses a list of buckets to store keys
 - Keys are hashed to determine their bucket
 - Resizing when load factor > 0.7
@@ -14,7 +14,7 @@ Custom implementation of a HashSet using **separate chaining** (list of lists). 
 
 ---
 
-## 🔹 Methods
+## Methods
 
 ### `__init__(self, capacity: int = 8)`
 Initializes the HashSet with a given capacity.
@@ -82,7 +82,7 @@ Doubles the capacity and rehashes all keys when load factor exceeds 0.7.
 
 ---
 
-## 🔹 Unit Testing
+## Unit Testing
 
 Tests are written in `/Tests/test_hashset.py`.
 
@@ -92,7 +92,7 @@ To run the tests:
 python -m Tests.test_hashset
 ```
 
-### ✅ Covered Test Cases:
+### Covered Test Cases:
 - Adding and duplicate filtering (`add`)
 - Checking key presence (`contains`)
 - Removing keys (`remove`)

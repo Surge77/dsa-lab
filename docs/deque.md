@@ -1,16 +1,16 @@
-# 🔁 Deque (Double-Ended Queue)
+# Deque (Double-Ended Queue)
 
 A **Deque** (Double-Ended Queue) is a linear data structure that allows **insertion and deletion from both ends** — front and rear. It’s extremely flexible and commonly used in problems involving sliding windows, palindromes, and backtracking.
 
 ---
 
-## 📦 Implementation Details
+## Implementation Details
 
 This custom Deque is implemented from scratch using a **doubly linked list** for O(1) operations at both ends.
 
 ---
 
-## ✅ Supported Operations
+## Supported Operations
 
 | Method            | Description                           | Time Complexity |
 |-------------------|----------------------------------------|-----------------|
@@ -26,7 +26,7 @@ This custom Deque is implemented from scratch using a **doubly linked list** for
 
 ---
 
-## 🧪 Example Usage
+## Example Usage
 
 ```python
 from Linear.deque import Deque

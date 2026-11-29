@@ -1,19 +1,19 @@
-# 🔹 HashMap (Custom Implementation)
+# HashMap (Custom Implementation)
 
 Custom implementation of a HashMap using **separate chaining** (list of lists). No built-in `dict` or `set` used.
 
 ---
 
-## 🔹 Class: `HashMap`
+## Class: `HashMap`
 
-### 🧱 Core Components:
+### Core Components:
 - Fixed-size array (`buckets`) of lists to handle collisions.
 - Polynomial rolling hash function.
 - Auto-resizing when load factor exceeds 0.7.
 
 ---
 
-## 🔹 Methods
+## Methods
 
 ### `__init__(self, capacity: int = 8)`
 Initializes the HashMap with given capacity.
@@ -91,7 +91,7 @@ Doubles capacity and rehashes all keys when load factor > 0.7.
 
 ---
 
-## 🔹 Unit Testing
+## Unit Testing
 
 Tests are written using `unittest` in `/Tests/test_hashmap.py`.
 
@@ -101,7 +101,7 @@ To run:
 python -m Tests.test_hashmap
 ```
 
-### ✅ Covered Test Cases:
+### Covered Test Cases:
 - Insert and update (`put`)
 - Retrieval and key errors (`get`)
 - Removal and non-existing key (`remove`)
