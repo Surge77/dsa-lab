@@ -267,13 +267,12 @@ class DirectedGraph:
 
 
 
-    def bfs(self, start: int):
+    def bfs(self, start: int) -> Array:
         """
-        Performs Breadth-First Search (BFS) starting from 'start'.
-        Prints vertices in the order they are visited.
+        Breadth-first search from `start`.
 
-        Args:
-            start (int): The starting vertex.
+        Returns:
+            Array: the vertices reachable from `start`, in the order BFS visits them.
 
         Raises:
             ValueError: If start is out of bounds.
@@ -283,31 +282,27 @@ class DirectedGraph:
         self._validate_vertex(start)
         visited = [False] * self.n
         queue = Array()
+        order = Array()
 
         queue.append(start)
         visited[start] = True
-
-        print(f"BFS starting from vertex {start}: ", end="")
         while len(queue) > 0:
-            u = queue.get(0)  # Dequeue from front
+            u = queue.get(0)  # dequeue from the front
             queue.delete(0)
-            print(u, end=" ")
-
+            order.append(u)
             for i in range(len(self.adj.get(u))):
                 v = self.adj.get(u).get(i)
                 if not visited[v]:
                     visited[v] = True
                     queue.append(v)
-        print()  # newline at the end
+        return order
 
-
-    def dfs(self, start: int):
+    def dfs(self, start: int) -> Array:
         """
-        Performs Depth-First Search (DFS) starting from 'start'.
-        Prints vertices in the order they are visited.
+        Depth-first search from `start` (recursive).
 
-        Args:
-            start (int): The starting vertex.
+        Returns:
+            Array: the vertices reachable from `start`, in the order DFS first visits them.
 
         Raises:
             ValueError: If start is out of bounds.
@@ -316,19 +311,18 @@ class DirectedGraph:
         """
         self._validate_vertex(start)
         visited = [False] * self.n
+        order = Array()
 
         def _dfs(u):
             visited[u] = True
-            print(u, end=" ")
+            order.append(u)
             for i in range(len(self.adj.get(u))):
                 v = self.adj.get(u).get(i)
                 if not visited[v]:
                     _dfs(v)
 
-        print(f"DFS starting from vertex {start}: ", end="")
         _dfs(start)
-        print()  # newline at the end
-
+        return order
 
     def has_path(self, u: int, v: int) -> bool:
         """

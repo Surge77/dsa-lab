@@ -53,25 +53,15 @@ class TestGraphMethods(unittest.TestCase):
         self.assertEqual(self.graph.edge_count(), 4)  # 0-1, 0-2, 1-3, 3-4
 
     def test_bfs(self):
-        # Capture BFS output using a list
-        import io
-        import sys
-        captured_output = io.StringIO()
-        sys.stdout = captured_output
-        self.graph.bfs(0)
-        sys.stdout = sys.__stdout__
-        output = captured_output.getvalue()
-        self.assertIn("BFS Traversal", output)
+        order = list(self.graph.bfs(0))
+        self.assertEqual(order[0], 0)
+        self.assertEqual(sorted(order), [0, 1, 2, 3, 4])
+        self.assertGreater(order.index(3), max(order.index(1), order.index(2)))  # 3 is two edges away
 
     def test_dfs(self):
-        import io
-        import sys
-        captured_output = io.StringIO()
-        sys.stdout = captured_output
-        self.graph.dfs(0)
-        sys.stdout = sys.__stdout__
-        output = captured_output.getvalue().strip()
-        self.assertTrue(output.startswith("0"))  # DFS starts with 0
+        order = list(self.graph.dfs(0))
+        self.assertEqual(order[0], 0)
+        self.assertEqual(sorted(order), [0, 1, 2, 3, 4])
 
     def test_connected_components(self):
         components = self.graph.connected_components()

@@ -191,76 +191,83 @@ def is_eulerian(graph: UndirectedWeightedGraph) -> str:
 
 def minimum_cut(graph: UndirectedWeightedGraph) -> float:
     """
-    Compute the minimum cut of an undirected weighted graph using
-    Stoer-Wagner algorithm.
+    Weight of a minimum cut of an undirected weighted graph (Stoer-Wagner).
+
+    A cut splits the vertices into two non-empty sides; its weight is the total
+    weight of the edges between them. Each phase grows a set A from one vertex,
+    always adding the vertex most tightly connected to A. The last vertex t added
+    is separated from everything else by a cut of weight w(t) (its connection to
+    A), and that "cut of the phase" is a minimum s-t cut for the last two vertices
+    s and t. Merging s and t and repeating V - 1 times finds the global minimum.
 
     Args:
         graph (UndirectedWeightedGraph): The graph.
 
     Returns:
-        float: Minimum cut value.
+        float: Minimum cut weight; 0 if the graph is disconnected or has fewer
+        than two vertices.
+
+    Raises:
+        ValueError: If an edge weight is negative. The phase argument above relies
+        on connections only growing as A grows, which negative weights break.
 
     Time Complexity: O(V³)
     """
     V = graph.vertex_count()
-    if V == 0:
+    if V < 2:
         return 0
 
-    # Create adjacency matrix for fast access
-    adj_matrix = Array()
+    # weight[u][v]: total weight between u and v (parallel edges add up).
+    weight = Array()
     for _ in range(V):
         row = Array()
         for _ in range(V):
             row.append(0)
-        adj_matrix.append(row)
-
+        weight.append(row)
     for u in range(V):
         for i in range(len(graph.adj[u])):
             v, w = graph.adj[u].get(i)
-            adj_matrix.get(u).set(v, adj_matrix.get(u).get(v) + w)
+            if w < 0:
+                raise ValueError(f"minimum_cut needs non-negative weights; edge ({u}, {v}) has {w}")
+            if u != v:
+                weight.get(u).set(v, weight.get(u).get(v) + w)
 
-    vertices = Array()
-    for i in range(V):
-        vertices.append(i)
+    # Vertices still present after merges, by their original index.
+    active = Array()
+    for v in range(V):
+        active.append(v)
 
-    min_cut_value = INF
-
-    while len(vertices) > 1:
-        used = [False] * len(vertices)
-        weights = [0] * len(vertices)
-        prev = 0
-
-        for i in range(len(vertices)):
-            # Select the most tightly connected unused vertex
-            max_w = -1
-            sel = -1
-            for j in range(len(vertices)):
-                if not used[j] and weights[j] > max_w:
-                    max_w = weights[j]
-                    sel = j
-
-            if i == len(vertices) - 1:
-                # Last vertex added: update minimum cut
-                min_cut_value = min(min_cut_value, max_w)
-
-                # Merge last two vertices
-                for k in range(len(vertices)):
-                    adj_matrix.get(prev).set(
-                        k, adj_matrix.get(prev).get(k) + adj_matrix.get(sel).get(k)
-                    )
-                    adj_matrix.get(k).set(
-                        prev, adj_matrix.get(k).get(prev) + adj_matrix.get(k).get(sel)
-                    )
-                vertices.delete(sel)
+    best = INF
+    while len(active) > 1:
+        in_a = [False] * V
+        connection = [0] * V  # connection[v] = total weight from v into A
+        prev = active.get(0)
+        last = prev
+        for step in range(len(active)):
+            # The vertex outside A most tightly connected to A.
+            last = -1
+            for i in range(len(active)):
+                v = active.get(i)
+                if not in_a[v] and (last == -1 or connection[v] > connection[last]):
+                    last = v
+            in_a[last] = True
+            if step == len(active) - 1:
                 break
+            prev = last
+            for i in range(len(active)):
+                v = active.get(i)
+                if not in_a[v]:
+                    connection[v] += weight.get(last).get(v)
 
-            used[sel] = True
-            if i == len(vertices) - 1:
-                break
-            prev = sel
-            for k in range(len(vertices)):
-                if not used[k]:
-                    weights[k] += adj_matrix.get(sel).get(k)
+        best = min(best, connection[last])
 
-    return min_cut_value
+        # Merge `last` into `prev`.
+        for i in range(len(active)):
+            v = active.get(i)
+            if v != prev and v != last:
+                merged = weight.get(prev).get(v) + weight.get(last).get(v)
+                weight.get(prev).set(v, merged)
+                weight.get(v).set(prev, merged)
+        active.delete(active.index_of(last))
 
+    return best

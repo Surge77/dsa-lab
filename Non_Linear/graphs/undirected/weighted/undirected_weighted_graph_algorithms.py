@@ -287,8 +287,10 @@ def floyd_warshall(graph: UndirectedWeightedGraph):
     for u in range(V):
         for k in range(len(graph.adj[u])):
             v, w = graph.adj[u].get(k)
-            dist.get(u).set(v, w)
-            dist.get(v).set(u, w)  # Undirected graph
+            # min(): a positive self-loop must not replace the 0 on the diagonal.
+            if w < dist.get(u).get(v):
+                dist.get(u).set(v, w)
+                dist.get(v).set(u, w)  # Undirected graph
 
     # Main Floyd-Warshall loop
     for k in range(V):

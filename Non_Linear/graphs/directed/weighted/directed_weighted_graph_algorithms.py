@@ -290,7 +290,9 @@ def floyd_warshall(graph: DirectedWeightedGraph) -> Array:
     for u in range(V):
         for i in range(len(graph.adj[u])):
             v, w = graph.adj[u].get(i)
-            dist.get(u).set(v, w)
+            # min(): a positive self-loop must not replace the 0 on the diagonal.
+            if w < dist.get(u).get(v):
+                dist.get(u).set(v, w)
 
     # Core Floyd-Warshall updates
     for k in range(V):

@@ -359,3 +359,12 @@ def test_ungradable_topics_say_so_rather_than_failing(tmp_path):
     result = grade(topic, path)
     assert result.graded is False
     assert result.note
+
+
+def test_cli_explains_that_it_needs_a_source_checkout(tmp_path, monkeypatch, capsys):
+    import drill
+    from drills import grade as grading
+
+    monkeypatch.setattr(grading, "TESTS_DIR", tmp_path / "missing")
+    assert drill.main(["--list"]) == 2
+    assert "source checkout" in capsys.readouterr().err
