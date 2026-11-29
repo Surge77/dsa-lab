@@ -1,0 +1,34 @@
+name: Drill or tooling bug
+description: drill.py, Utils.sync, Utils.trace or Utils.complexity fails or behaves unexpectedly.
+title: "[tools] "
+labels: ["bug"]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: "python drill.py --check quick_sort"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: The full output, including any traceback.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and `python --version`.
+      placeholder: "Ubuntu 24.04, Python 3.13.1"
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+# Keep LF in the repository and in every checkout.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+
+# Generated from curriculum/ by `python -m Utils.sync`: collapse it in pull request diffs.
+INDEX.md linguist-generated
+requirements-dev.txt linguist-generated
