@@ -76,14 +76,18 @@ class UndirectedWeightedGraph:
         """
         Add an undirected edge (u, v) with a given weight.
 
-        Time Complexity: O(deg(u) + deg(v)) due to search in adjacency lists.
+        If the edge already exists, this does nothing, whatever the weight: like
+        DirectedWeightedGraph, the graph holds at most one edge per pair.
+
+        Time Complexity: O(deg(u)) to check for an existing edge.
         """
         self._validate_vertex(u)
         self._validate_vertex(v)
 
-        # Check if edge already exists
-        if self.adj[u].search((v, weight)) != -1 or self.adj[v].search((u, weight)) != -1:
-            return  # Avoid duplicate edges
+        for i in range(len(self.adj[u])):
+            neighbor, _ = self.adj[u].get(i)
+            if neighbor == v:
+                return  # edge already present
 
         self.adj[u].append((v, weight))
         self.adj[v].append((u, weight))
