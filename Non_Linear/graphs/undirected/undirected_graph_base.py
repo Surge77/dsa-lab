@@ -203,41 +203,27 @@ class Graph:
             total += len(self.adj[u])
         return total // 2  # Each edge counted twice
 
-
-    # def bfs(self, start):
-    #     """
-    #     Breadth-First Search traversal from the starting vertex.
-    #     Prints nodes in the order visited.
-    #     Uses a manual queue built from your MyArray.
-
-    #     Time: O(V + E)
-    #     """
-    #     self._validate_vertex(start)
-    #     visited = [False] * self.n  # Could use MyArray for extra challenge
-    #     queue = Array()
-    #     queue.append(start)
-    #     visited[start] = True
-
-    #     while len(queue) > 0:
-    #         u = queue.get(0)  # Always dequeue from the head
-    #         queue.delete(0)
-    #         print(u, end=" ")
-
-    #         for i in range(len(self.adj[u])):
-    #             v = self.adj[u].get(i)
-    #             if not visited[v]:
-    #                 queue.append(v)
-    #                 visited[v] = True
-
-    def bfs(self, start):
+    def bfs(self, start) -> Array:
         """
-        In BFS we always immediately print the node when we pop it off from the front of the queue and print it in the output and after that we check the neighbors of that node if they are visited or unvisited
+        Breadth-first search from `start`.
 
-        Breadth-First Search traversal from the starting vertex.
-        Prints:
-        1. Normal BFS order (single line).
-        2. Level-wise traversal.
-        Uses a manual queue built from your MyArray.
+        Returns:
+            Array: the vertices reachable from `start`, in BFS order.
+
+        Time: O(V + E)
+        """
+        order = Array()
+        for level in self.bfs_levels(start):
+            for u in level:
+                order.append(u)
+        return order
+
+    def bfs_levels(self, start) -> Array:
+        """
+        Breadth-first search from `start`, grouped by distance.
+
+        Returns:
+            Array: level k is an Array of the vertices exactly k edges from `start`.
 
         Time: O(V + E)
         """
@@ -246,59 +232,44 @@ class Graph:
         queue = Array()
         queue.append(start)
         visited[start] = True
-
-        normal_order = []  # To store normal BFS order
-        level = 0
-
-        print("Graph BFS from", start, ":")
-
+        levels = Array()
         while len(queue) > 0:
-            level_size = len(queue)
-            print(f"Level {level}:", end=" ")
-
-            for _ in range(level_size):
+            level = Array()
+            for _ in range(len(queue)):
                 u = queue.get(0)
                 queue.delete(0)
-                print(u, end=" ")  # Print node for current level
-                normal_order.append(u)
-
+                level.append(u)
                 for i in range(len(self.adj[u])):
                     v = self.adj[u].get(i)
                     if not visited[v]:
                         queue.append(v)
                         visited[v] = True
+            levels.append(level)
+        return levels
 
-            print()  # newline after each level
-            level += 1
-
-        # Print BFS normal order at the end
-        print("\nBFS Traversal (Normal Order):")
-        print(" ".join(map(str, normal_order)))
-
-
-    def dfs(self, start):
+    def dfs(self, start) -> Array:
         """
-        Perform Depth-First Search (DFS) starting from 'start'.
-        Prints the nodes in DFS order.
+        Depth-first search from `start` (recursive).
 
-        Uses:
-            - Recursion
-            - List for visited flags
+        Returns:
+            Array: the vertices reachable from `start`, in the order DFS first visits them.
 
         Time Complexity: O(V + E)
         """
         self._validate_vertex(start)
         visited = [False] * self.n
+        order = Array()
 
         def _dfs(u):
             visited[u] = True
-            print(u, end=" ")
+            order.append(u)
             for i in range(len(self.adj[u])):
                 v = self.adj[u].get(i)
                 if not visited[v]:
                     _dfs(v)
 
         _dfs(start)
+        return order
 
     def connected_components(self):
         """
