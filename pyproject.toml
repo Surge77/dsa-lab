@@ -25,18 +25,15 @@ dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.5"]
 dsa-drill = "drill:main"
 
 [project.urls]
-Homepage = "https://github.com/tdmne/dsa-lab"
+Homepage = "https://github.com/Surge77/dsa-lab"
+Issues = "https://github.com/Surge77/dsa-lab/issues"
 
 [tool.setuptools]
-packages = [
-    "Linear",
-    "Hash",
-    "Non_Linear",
-    "Searching",
-    "Sorting",
-    "Utils",
-    "curriculum",
-]
+# drill.py and drills/ are the CLI behind the `dsa-drill` entry point.
+py-modules = ["drill"]
+
+[tool.setuptools.packages.find]
+include = ["Linear*", "Hash*", "Non_Linear*", "Searching*", "Sorting*", "Utils*", "curriculum*", "drills*"]
 
 [tool.pytest.ini_options]
 testpaths = ["Tests"]

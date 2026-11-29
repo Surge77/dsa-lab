@@ -268,6 +268,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if not grading.TESTS_DIR.is_dir():
+        # Grading runs the repository's own test suite against your attempt, so the
+        # drill needs a source checkout; a plain `pip install .` does not ship Tests/.
+        print("dsa-drill needs a source checkout: git clone https://github.com/Surge77/dsa-lab.git, "
+              "then run `python drill.py` (or `pip install -e .`) inside it.", file=sys.stderr)
+        return 2
     history = History.load()
 
     if args.reset is not None:
