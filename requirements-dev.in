@@ -1,0 +1,9 @@
+# Development tools (tests, coverage, lint). Compile the lockfile with:
+#   pip-compile --generate-hashes --strip-extras --output-file requirements-dev.txt requirements-dev.in
+# Pins are the newest releases at least two weeks old when last updated.
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.5
+# transitive, held back to releases at least two weeks old
+coverage==7.17.3
+packaging==26.3
