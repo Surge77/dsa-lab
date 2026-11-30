@@ -2,6 +2,7 @@
 from collections import deque
 
 # If you need Array and LinkedList (for custom queues or BFS), import them like:
+from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices, reaches
 from Non_Linear.graphs.undirected.undirected_graph_base import Graph
 
 
@@ -9,34 +10,35 @@ def cycle_detection(graph: Graph) -> bool:
     """
     Detects if an undirected graph contains at least one cycle using DFS.
 
-    Args:
-        graph (Graph): The undirected graph instance.
-
-    Returns:
-        bool: True if a cycle exists, False otherwise.
+    The DFS keeps its own stack of (vertex, parent, next neighbour index)
+    frames instead of recursing, so a long path does not hit Python's
+    recursion limit (about 1000 frames).
 
     Time Complexity: O(V + E), where V = vertices, E = edges.
-    Space Complexity: O(V) for the visited array and recursion stack.
+    Space Complexity: O(V) for the visited array and the explicit stack.
     """
     visited = [False] * graph.vertex_count()
 
-    def dfs(u: int, parent: int) -> bool:
-        visited[u] = True
-        for i in range(len(graph.adj[u])):
+    for root in range(graph.vertex_count()):
+        if visited[root]:
+            continue
+        visited[root] = True
+        stack = [[root, -1, 0]]
+        while stack:
+            frame = stack[-1]
+            u, parent, i = frame
+            if i == len(graph.adj[u]):
+                stack.pop()
+                continue
+            frame[2] += 1
             v = graph.adj[u].get(i)
             if not visited[v]:
-                if dfs(v, u):
-                    return True
+                visited[v] = True
+                stack.append([v, u, 0])
             elif v != parent:
-                # Found a back-edge indicating a cycle
-                return True
-        return False
-
-    for u in range(graph.vertex_count()):
-        if not visited[u]:
-            if dfs(u, -1):
-                return True
+                return True  # a back edge closes a cycle
     return False
+
 
 def is_bipartite(graph: Graph) -> bool:
     """
@@ -258,43 +260,26 @@ def has_path(graph: Graph, start: int, end: int) -> bool:
 
 def has_path_dfs(graph: Graph, start: int, end: int) -> bool:
     """
-    Checks if there exists a path between two vertices using DFS (recursive).
+    Checks if there exists a path between two vertices using DFS.
 
-    Args:
-        graph (Graph): The undirected graph instance.
-        start (int): The starting vertex.
-        end (int): The destination vertex.
-
-    Returns:
-        bool: True if a path exists from start to end, False otherwise.
+    Iterative (see dfs_iter.reaches): it explores in recursive-DFS order and
+    stops as soon as `end` is discovered.
 
     Time Complexity: O(V + E)
-    Space Complexity: O(V) due to recursion stack.
+    Space Complexity: O(V) for the visited array and the stack.
     """
     graph._validate_vertex(start)
     graph._validate_vertex(end)
-
-    visited = [False] * graph.vertex_count()
-
-    def dfs(u: int) -> bool:
-        if u == end:
-            return True
-        visited[u] = True
-        for i in range(len(graph.adj[u])):
-            v = graph.adj[u].get(i)
-            if not visited[v] and dfs(v):
-                return True
-        return False
-
-    return dfs(start)
+    return reaches(graph._neighbours, start, end, graph.vertex_count())
 
 
 def find_bridges(graph: Graph):
     """
-    Finds all bridges (critical edges) in an undirected graph using Tarjan's Algorithm.
+    Finds all bridges (critical edges) using Tarjan's low-link DFS.
 
-    Args:
-        graph (Graph): The undirected graph instance.
+    A tree edge u-v is a bridge when low[v] > disc[u]: nothing in v's subtree
+    climbs back to u or above. The DFS is iterative (see dfs_iter.py), so it
+    handles paths far longer than Python's recursion limit.
 
     Returns:
         List[Tuple[int, int]]: List of bridges as (u, v) pairs.
@@ -302,86 +287,25 @@ def find_bridges(graph: Graph):
     Time Complexity: O(V + E)
     Space Complexity: O(V)
     """
-    n = graph.vertex_count()
-    visited = [False] * n
-    disc = [-1] * n    # discovery time
-    low = [-1] * n     # lowest discovery time reachable
-    parent = [-1] * n
-    bridges = []
-    time = [0]         # Mutable object to act as counter in recursion
-
-    def dfs(u):
-        visited[u] = True
-        disc[u] = low[u] = time[0]
-        time[0] += 1
-
-        for i in range(len(graph.adj[u])):
-            v = graph.adj[u].get(i)
-            if not visited[v]:
-                parent[v] = u
-                dfs(v)
-                low[u] = min(low[u], low[v])
-                if low[v] > disc[u]:  # No back edge from v or its subtree
-                    bridges.append((u, v))
-            elif v != parent[u]:
-                low[u] = min(low[u], disc[v])
-
-    for u in range(n):
-        if not visited[u]:
-            dfs(u)
-
+    bridges, _ = bridges_and_cut_vertices(graph._neighbours, graph.vertex_count())
     return bridges
 
 
 def find_articulation_points(graph: Graph):
     """
-    Finds all articulation points (cut vertices) in an undirected graph using Tarjan's Algorithm.
+    Finds all articulation points (cut vertices) using Tarjan's low-link DFS.
 
-    Args:
-        graph (Graph): The undirected graph instance.
+    A non-root u is a cut vertex when some DFS child v has low[v] >= disc[u];
+    the root is one when it has more than one DFS child. Iterative DFS.
 
     Returns:
-        List[int]: List of articulation points.
+        List[int]: List of articulation points, in increasing order.
 
     Time Complexity: O(V + E)
     Space Complexity: O(V)
     """
-    n = graph.vertex_count()
-    visited = [False] * n
-    disc = [-1] * n
-    low = [-1] * n
-    parent = [-1] * n
-    ap = [False] * n
-    time = [0]
-
-    def dfs(u):
-        visited[u] = True
-        disc[u] = low[u] = time[0]
-        time[0] += 1
-        children = 0
-
-        for i in range(len(graph.adj[u])):
-            v = graph.adj[u].get(i)
-            if not visited[v]:
-                parent[v] = u
-                children += 1
-                dfs(v)
-                low[u] = min(low[u], low[v])
-
-                # Articulation point conditions
-                if parent[u] == -1 and children > 1:
-                    ap[u] = True
-                if parent[u] != -1 and low[v] >= disc[u]:
-                    ap[u] = True
-            elif v != parent[u]:
-                low[u] = min(low[u], disc[v])
-
-    for u in range(n):
-        if not visited[u]:
-            dfs(u)
-
-    return [i for i, is_ap in enumerate(ap) if is_ap]
-
+    _, cut = bridges_and_cut_vertices(graph._neighbours, graph.vertex_count())
+    return [i for i, is_cut in enumerate(cut) if is_cut]
 
 
 def is_eulerian(graph: Graph) -> str:
@@ -416,10 +340,9 @@ def is_eulerian(graph: Graph) -> str:
 
 
 def _is_connected_for_euler(graph: Graph) -> bool:
-    """Checks connectivity of the graph ignoring isolated vertices."""
+    """Checks connectivity of the graph ignoring isolated vertices (iterative DFS)."""
     visited = [False] * graph.vertex_count()
 
-    # Find a vertex with non-zero degree
     start = -1
     for i in range(graph.vertex_count()):
         if len(graph.adj[i]) > 0:
@@ -429,16 +352,16 @@ def _is_connected_for_euler(graph: Graph) -> bool:
     if start == -1:
         return True  # Graph with no edges is trivially Eulerian
 
-    # DFS to check connectivity
-    def dfs(u):
-        visited[u] = True
+    visited[start] = True
+    stack = [start]
+    while stack:
+        u = stack.pop()
         for j in range(len(graph.adj[u])):
             v = graph.adj[u].get(j)
             if not visited[v]:
-                dfs(v)
+                visited[v] = True
+                stack.append(v)
 
-    dfs(start)
-    # Check if all non-isolated vertices are visited
     for i in range(graph.vertex_count()):
         if not visited[i] and len(graph.adj[i]) > 0:
             return False

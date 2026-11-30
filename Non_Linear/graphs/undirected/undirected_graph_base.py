@@ -47,6 +47,7 @@
 
 from Linear.arrays import MyArray as Array
 from Linear.singly_linked_list import SinglyLinkedList as LinkedList
+from Non_Linear.graphs.dfs_iter import dfs_orders
 
 
 class Graph:
@@ -247,9 +248,17 @@ class Graph:
             levels.append(level)
         return levels
 
+    def _neighbours(self, u: int):
+        """u's neighbours, read lazily from its linked list (O(1) each, unlike get(i))."""
+        return iter(self.adj[u])
+
     def dfs(self, start) -> Array:
         """
-        Depth-first search from `start` (recursive).
+        Depth-first search from `start`.
+
+        Iterative (explicit stack, see dfs_iter.py), so a path longer than
+        Python's recursion limit is fine. Visits vertices in the same order a
+        recursive DFS would.
 
         Returns:
             Array: the vertices reachable from `start`, in the order DFS first visits them.
@@ -258,23 +267,16 @@ class Graph:
         """
         self._validate_vertex(start)
         visited = [False] * self.n
+        preorder, _ = dfs_orders(self._neighbours, start, visited)
         order = Array()
-
-        def _dfs(u):
-            visited[u] = True
+        for u in preorder:
             order.append(u)
-            for i in range(len(self.adj[u])):
-                v = self.adj[u].get(i)
-                if not visited[v]:
-                    _dfs(v)
-
-        _dfs(start)
         return order
 
     def connected_components(self):
         """
         Finds and returns all connected components in the undirected graph.
-        Each component is a list of node indices.
+        Each component is a list of node indices, in DFS discovery order.
 
         Returns:
             List[List[int]]: A list where each entry is a list of vertices in one component.
@@ -283,28 +285,11 @@ class Graph:
         """
         visited = [False] * self.n
         components = []
-
-        def dfs(u, current):
-            visited[u] = True
-            current.append(u)
-            for i in range(len(self.adj[u])):
-                v = self.adj[u].get(i)
-                if not visited[v]:
-                    dfs(v, current)
-
         for u in range(self.n):
-            if not visited[u] and len(self.adj[u]) > 0:
-                component = []
-                dfs(u, component)
-                components.append(component)
-            elif not visited[u]:
-                # Isolated node (no neighbors), count as its own component
-                components.append([u])
-                visited[u] = True
-
+            if not visited[u]:
+                preorder, _ = dfs_orders(self._neighbours, u, visited)
+                components.append(preorder)
         return components
-
-
 
     def vertex_count(self):
         """

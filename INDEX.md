@@ -75,7 +75,7 @@ Drill any row with `python drill.py --topic <slug>`.
 | Concept | slug | Code | Note | best / avg / worst | Space | Properties | Reach for it when |
 |---|---|---|---|---|---|---|---|
 | Merge sort | `merge_sort` | [merge_sort.py](Sorting/efficient/merge_sort.py) | — | O(n log n) (all cases) | O(n) | stable yes, in-place no, adaptive no | Stability is required; sorting linked lists (O(1) extra space there); external sorting; any guaranteed-n-log-n requirement. |
-| Quick sort | `quick_sort` | [quick_sort.py](Sorting/efficient/quick_sort.py) | — | O(n log n) / O(n log n) / O(n^2) | O(log n) | stable no, in-place yes, adaptive no | Default for in-memory arrays. Lower constant factor than merge sort and sequential memory access that the cache likes. |
+| Quick sort | `quick_sort` | [quick_sort.py](Sorting/efficient/quick_sort.py) | — | O(n) / O(n log n) / O(n^2) | O(log n) | stable no, in-place yes, adaptive no | Default for in-memory arrays. Lower constant factor than merge sort and sequential memory access that the cache likes. |
 | Heap sort | `heap_sort` | [heap_sort.py](Sorting/efficient/heap_sort.py) | — | O(n log n) (all cases) | O(1) | stable no, in-place yes, adaptive no | You need a hard O(n log n) ceiling with O(1) space — embedded, real-time, or as introsort's bail-out when quick sort goes bad. |
 
 ## Sorting / advanced

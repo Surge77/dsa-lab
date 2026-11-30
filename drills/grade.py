@@ -21,6 +21,7 @@ from Utils.contracts import GENERAL, SORT_DOMAINS, check_search, check_sort
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "Tests"
 SUBSTITUTE_ENV = "DSA_DRILL_SUBSTITUTE"
+PYTEST_NO_TESTS = 5  # pytest exit code when nothing was collected
 
 # Searches whose signature is not (array, target) and so cannot use the shared
 # search contract, with the reason shown to the user.
@@ -84,6 +85,17 @@ def test_file_for(topic: curriculum.Topic) -> pathlib.Path | None:
     return candidate if candidate.exists() else None
 
 
+def pytest_args_for(topic: curriculum.Topic) -> list[str] | None:
+    """
+    The pytest arguments that grade this topic: its `tests` override if the
+    curriculum gives one, else Tests/test_<slug>.py, else None (ungradable).
+    """
+    if topic.tests:
+        return list(topic.tests)
+    test_file = test_file_for(topic)
+    return [str(test_file)] if test_file is not None else None
+
+
 def grade_sort(topic: curriculum.Topic, function) -> Grade:
     """Run the shared sort contract for this topic's input domain."""
     domain = SORT_DOMAINS.get(topic.slug, GENERAL)
@@ -110,8 +122,8 @@ def grade_structure(topic: curriculum.Topic, attempt_file: pathlib.Path) -> Grad
     corrupt the grading process's own imports — and so an infinite loop in your
     code kills a child rather than the CLI.
     """
-    test_file = test_file_for(topic)
-    if test_file is None:
+    args = pytest_args_for(topic)
+    if args is None:
         return Grade(
             topic.slug,
             graded=False,
@@ -123,7 +135,7 @@ def grade_structure(topic: curriculum.Topic, attempt_file: pathlib.Path) -> Grad
     env[SUBSTITUTE_ENV] = f"{topic.module}={attempt_file}"
 
     completed = subprocess.run(
-        [sys.executable, "-m", "pytest", str(test_file), "-q", "--no-header", "-p", "no:cacheprovider"],
+        [sys.executable, "-m", "pytest", *args, "-q", "--no-header", "-p", "no:cacheprovider"],
         cwd=REPO_ROOT,
         env=env,
         capture_output=True,
@@ -133,6 +145,14 @@ def grade_structure(topic: curriculum.Topic, attempt_file: pathlib.Path) -> Grad
 
     if completed.returncode == 0:
         return Grade(topic.slug, graded=True, passed=True)
+    if completed.returncode == PYTEST_NO_TESTS:
+        # An empty selection proves nothing either way: never report it as a fail.
+        return Grade(
+            topic.slug,
+            graded=False,
+            passed=False,
+            note=f"pytest collected no tests from {' '.join(args)} — compare against {topic.path}",
+        )
 
     failures = [
         line.strip()
@@ -147,6 +167,8 @@ def grade_structure(topic: curriculum.Topic, attempt_file: pathlib.Path) -> Grad
 
 def grade(topic: curriculum.Topic, attempt_file: pathlib.Path) -> Grade:
     """Grade one attempt, dispatching on what kind of thing the topic is."""
+    if topic.is_search and topic.tests:
+        return grade_structure(topic, attempt_file)
     if topic.is_sort or topic.is_search:
         try:
             module = load_attempt(attempt_file, f"_drill_{topic.slug}")

@@ -1,4 +1,6 @@
 from Linear.arrays import MyArray as Array
+from Non_Linear.graphs.dfs_iter import directed_finish_order, has_directed_cycle
+from Non_Linear.graphs.dfs_iter import weighted_neighbours as _neighbours
 from Non_Linear.graphs.directed.weighted.directed_weighted_graph_base import DirectedWeightedGraph
 
 INF = float('inf')
@@ -6,86 +8,28 @@ INF = float('inf')
 
 def has_cycle(graph: DirectedWeightedGraph) -> bool:
     """
-    Detect if a directed graph contains a cycle using DFS recursion stack.
-
-    Args:
-        graph (DirectedWeightedGraph): The graph instance.
-
-    Returns:
-        bool: True if a cycle exists, otherwise False.
+    Detect a cycle: an edge back to a vertex still on the DFS path (iterative).
 
     Time Complexity: O(V + E)
     """
-    V = graph.vertex_count()
-    visited = Array()
-    rec_stack = Array()
-
-    for _ in range(V):
-        visited.append(False)
-        rec_stack.append(False)
-
-    def dfs(u: int) -> bool:
-        visited.set(u, True)
-        rec_stack.set(u, True)
-
-        for i in range(len(graph.adj[u])):
-            v, _ = graph.adj[u].get(i)
-            if not visited.get(v):
-                if dfs(v):
-                    return True
-            elif rec_stack.get(v):
-                return True  # Found a cycle
-
-        rec_stack.set(u, False)
-        return False
-
-    for i in range(V):
-        if not visited.get(i):
-            if dfs(i):
-                return True
-
-    return False
+    return has_directed_cycle(_neighbours(graph), graph.vertex_count())
 
 
 def topological_sort(graph: DirectedWeightedGraph) -> Array:
     """
-    Perform topological sorting on a DAG.
+    Topological order of a DAG: DFS finishing order, reversed (iterative DFS).
 
-    Args:
-        graph (DirectedWeightedGraph): The graph instance.
-
-    Returns:
-        Array: Vertices in topologically sorted order.
+    Raises:
+        ValueError: if the graph has a cycle.
 
     Time Complexity: O(V + E)
     """
-    if has_cycle(graph):
+    order = directed_finish_order(_neighbours(graph), graph.vertex_count())
+    if order is None:
         raise ValueError("Topological sort not possible: Graph contains a cycle.")
-
-    V = graph.vertex_count()
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    result = Array()
-
-    def dfs(u: int):
-        visited.set(u, True)
-        for i in range(len(graph.adj[u])):
-            v, _ = graph.adj[u].get(i)
-            if not visited.get(v):
-                dfs(v)
-        result.append(u)  # Append after exploring all neighbors
-
-    for i in range(V):
-        if not visited.get(i):
-            dfs(i)
-
-    # Reverse the result
     sorted_order = Array()
-    for i in range(len(result) - 1, -1, -1):
-        sorted_order.append(result.get(i))
-
+    for u in reversed(order):
+        sorted_order.append(u)
     return sorted_order
 
 

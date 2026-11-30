@@ -6,13 +6,14 @@
 # MENTAL MODEL
 #   Pick a pivot and partition so that smaller values sit left and larger
 #   right. The pivot is now in its final position — permanently. Recurse on
-#   both sides. There is no merge step: the partition *is* the work.
+#   the smaller side and loop on the larger. There is no merge step: the
+#   partition *is* the work.
 #
 # INVARIANT
-#   After partition(lo, hi) returns p: arr[p] is final, arr[lo:p] <= arr[p]
-#   <= arr[p+1:hi+1].
+#   After partition(lo, hi) returns (lt, gt): arr[lt:gt+1] all equal the
+#   pivot and are final, arr[lo:lt] < pivot < arr[gt+1:hi+1].
 #
-# COMPLEXITY  best O(n log n) | avg O(n log n) | worst O(n^2)
+# COMPLEXITY  best O(n) | avg O(n log n) | worst O(n^2)
 # SPACE       O(log n)
 # PROPERTIES  stable no  in-place yes  adaptive no
 #
@@ -44,35 +45,52 @@
 #   - Top K Frequent Elements (LC 347)
 # --- end curriculum ---
 
+import random
+
+
 def quick_sort(arr, low=0, high=None):
     """
-    Sorts the input list 'arr' in-place using Quick Sort (Lomuto partition scheme).
+    Sort `arr` in place with quick sort: random pivot, three-way partition.
 
-    Time Complexity: O(N log N) average, O(N^2) worst-case
-    Space Complexity: O(log N) average (due to recursion stack)
+    - A random pivot makes sorted or reverse-sorted input no worse than any
+      other input (expected O(N log N)).
+    - Three-way partitioning puts every copy of the pivot in its final place at
+      once, so an array of all-equal values takes one pass, not O(N^2).
+    - Recursing only into the smaller side and looping on the larger keeps the
+      stack O(log N) deep even in the worst case.
+
+    Time Complexity: O(N log N) expected, O(N^2) worst-case (vanishingly unlikely)
+    Space Complexity: O(log N) recursion depth, guaranteed
     """
     if high is None:
         high = len(arr) - 1
-    if low < high:
-        # Partition the array
-        p = partition(arr, low, high)
-        # Recursively sort elements before and after partition
-        quick_sort(arr, low, p - 1)
-        quick_sort(arr, p + 1, high)
+    while low < high:
+        lt, gt = partition(arr, low, high)
+        if lt - low < high - gt:
+            quick_sort(arr, low, lt - 1)
+            low = gt + 1
+        else:
+            quick_sort(arr, gt + 1, high)
+            high = lt - 1
     return arr  # Optional, for chaining
 
 def partition(arr, low, high):
     """
-    Lomuto partitioning:
-    Picks the last element as pivot, places it at correct sorted position,
-    and places all smaller elements to left of pivot and all greater to right.
+    Three-way (Dutch national flag) partition around a random pivot.
+
+    Returns (lt, gt) such that arr[low:lt] < pivot, arr[lt:gt + 1] == pivot,
+    and arr[gt + 1:high + 1] > pivot. The middle block is in its final place.
     """
-    pivot = arr[high]
-    i = low - 1  # Place for smaller element
-    for j in range(low, high):
-        if arr[j] <= pivot:
+    pivot = arr[random.randint(low, high)]
+    lt, i, gt = low, low, high
+    while i <= gt:
+        if arr[i] < pivot:
+            arr[lt], arr[i] = arr[i], arr[lt]
+            lt += 1
             i += 1
-            arr[i], arr[j] = arr[j], arr[i]  # Swap
-    # Place pivot in the right position
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]
-    return i + 1
+        elif arr[i] > pivot:
+            arr[i], arr[gt] = arr[gt], arr[i]
+            gt -= 1
+        else:
+            i += 1
+    return lt, gt
