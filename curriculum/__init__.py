@@ -12,9 +12,12 @@ So the index cannot go stale and a file's header cannot contradict the index.
 Add a concept in one of the family modules and it appears in all four places.
 """
 
+from curriculum.graph_algorithms import GRAPH_ALGORITHM_TOPICS
+from curriculum.range_queries import RANGE_QUERY_TOPICS
 from curriculum.schema import Complexity, Topic
 from curriculum.searching import SEARCHING_TOPICS
 from curriculum.sorting import SORTING_TOPICS
+from curriculum.strings import STRING_TOPICS
 from curriculum.structures import STRUCTURE_TOPICS
 
 __all__ = [
@@ -28,7 +31,14 @@ __all__ = [
     "slugs",
 ]
 
-ALL_TOPICS: list[Topic] = [*STRUCTURE_TOPICS, *SORTING_TOPICS, *SEARCHING_TOPICS]
+ALL_TOPICS: list[Topic] = [
+    *STRUCTURE_TOPICS,
+    *GRAPH_ALGORITHM_TOPICS,
+    *RANGE_QUERY_TOPICS,
+    *SORTING_TOPICS,
+    *SEARCHING_TOPICS,
+    *STRING_TOPICS,
+]
 
 BY_SLUG: dict[str, Topic] = {t.slug: t for t in ALL_TOPICS}
 
