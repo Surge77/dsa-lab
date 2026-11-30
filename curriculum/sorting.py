@@ -160,12 +160,12 @@ SORTING_TOPICS = [
         mental_model=(
             "Pick a pivot and partition so that smaller values sit left and "
             "larger right. The pivot is now in its final position — permanently. "
-            "Recurse on both sides. There is no merge step: the partition *is* "
-            "the work."
+            "Recurse on the smaller side and loop on the larger. There is no "
+            "merge step: the partition *is* the work."
         ),
         invariant=(
-            "After partition(lo, hi) returns p: arr[p] is final, "
-            "arr[lo:p] <= arr[p] <= arr[p+1:hi+1]."
+            "After partition(lo, hi) returns (lt, gt): arr[lt:gt+1] all equal "
+            "the pivot and are final, arr[lo:lt] < pivot < arr[gt+1:hi+1]."
         ),
         complexity=C("O(n log n)", "O(n log n)", "O(n^2)", "O(log n)"),
         stable=False,
