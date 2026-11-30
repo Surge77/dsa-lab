@@ -1,5 +1,6 @@
 from Linear.arrays import MyArray as Array
 from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices
+from Non_Linear.graphs.dfs_iter import weighted_neighbours as _neighbours
 from Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_base import (
     UndirectedWeightedGraph,
 )
@@ -185,9 +186,3 @@ def minimum_cut(graph: UndirectedWeightedGraph) -> float:
         active.delete(active.index_of(last))
 
     return best
-
-def _neighbours(graph):
-    """Adjacency of each vertex as a plain list of neighbour ids (weights dropped)."""
-    def of(u: int) -> list[int]:
-        return [graph.adj[u].get(i)[0] for i in range(len(graph.adj[u]))]
-    return of

@@ -248,8 +248,9 @@ class Graph:
             levels.append(level)
         return levels
 
-    def _neighbours(self, u: int) -> list[int]:
-        return [self.adj[u].get(i) for i in range(len(self.adj[u]))]
+    def _neighbours(self, u: int):
+        """u's neighbours, read lazily from its linked list (O(1) each, unlike get(i))."""
+        return iter(self.adj[u])
 
     def dfs(self, start) -> Array:
         """

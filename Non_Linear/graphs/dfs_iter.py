@@ -3,17 +3,29 @@ Iterative depth-first search shared by the graph classes.
 
 A recursive DFS needs one Python stack frame per vertex on the current path, so
 a path or a long chain of more than about 1000 vertices raises RecursionError.
-These helpers keep their own stack of (vertex, next neighbour index) frames and
-visit vertices in exactly the order the recursive version would: neighbours are
-tried in adjacency order, and a vertex finishes only after all its descendants.
+These helpers keep their own stack instead. Each frame holds a vertex and a
+lazy iterator over its adjacency list, which is the explicit form of "where the
+recursive call was up to": a frame costs O(1) memory, rows are read once in
+O(degree), and a search can stop the moment it finds what it wants. Vertices
+are visited in exactly the order the recursive version visits them.
 
-`neighbours(u)` returns u's adjacency as an indexable sequence. `visited` is a
-list of booleans shared across calls, so one array can drive a whole-graph loop.
+`neighbours(u)` returns an iterable over u's neighbour ids, read lazily, e.g.
+`iter(graph.adj[u])` for a linked-list row.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Iterator
 
-Neighbours = Callable[[int], Sequence[int]]
+Neighbours = Callable[[int], Iterable[int]]
+_DONE = -1  # next() default when a row is exhausted; vertex ids are >= 0
+
+
+def weighted_neighbours(graph) -> Neighbours:
+    """Adapter for graphs whose rows hold (neighbour, weight) pairs: drop the weights."""
+
+    def of(u: int) -> Iterator[int]:
+        return (v for v, _ in graph.adj[u])
+
+    return of
 
 
 def dfs_orders(neighbours: Neighbours, start: int, visited: list[bool]) -> tuple[list[int], list[int]]:
@@ -22,54 +34,82 @@ def dfs_orders(neighbours: Neighbours, start: int, visited: list[bool]) -> tuple
 
     Returns (preorder, postorder): the order vertices were first reached, and the
     order they finished. Marks every reached vertex in `visited`.
+
+    Time O(V + E) over the reached part; extra space O(V) for the stack.
     """
-    preorder: list[int] = []
+    preorder = [start]
     postorder: list[int] = []
     visited[start] = True
-    preorder.append(start)
-    stack: list[tuple[int, Sequence[int], int]] = [(start, neighbours(start), 0)]
+    stack: list[tuple[int, Iterator[int]]] = [(start, iter(neighbours(start)))]
     while stack:
-        u, adj, i = stack[-1]
-        if i == len(adj):
+        u, rest = stack[-1]
+        v = next(rest, _DONE)
+        if v == _DONE:
             stack.pop()
             postorder.append(u)
-            continue
-        stack[-1] = (u, adj, i + 1)
-        v = adj[i]
-        if not visited[v]:
+        elif not visited[v]:
             visited[v] = True
             preorder.append(v)
-            stack.append((v, neighbours(v), 0))
+            stack.append((v, iter(neighbours(v))))
     return preorder, postorder
 
 
-def has_directed_cycle(neighbours: Neighbours, n: int) -> bool:
+def reaches(neighbours: Neighbours, start: int, target: int, n: int) -> bool:
     """
-    True if the directed graph on vertices 0..n-1 has a cycle.
+    True if `target` is reachable from `start`. Depth-first, and it stops as soon
+    as the target is discovered, reading no more of the graph than it must.
+    """
+    if start == target:
+        return True
+    visited = [False] * n
+    visited[start] = True
+    stack: list[Iterator[int]] = [iter(neighbours(start))]
+    while stack:
+        v = next(stack[-1], _DONE)
+        if v == _DONE:
+            stack.pop()
+        elif not visited[v]:
+            if v == target:
+                return True
+            visited[v] = True
+            stack.append(iter(neighbours(v)))
+    return False
+
+
+def directed_finish_order(neighbours: Neighbours, n: int) -> list[int] | None:
+    """
+    DFS finishing order of a directed graph on vertices 0..n-1, or None if it has
+    a cycle. Reversed, the finishing order of a DAG is a topological order.
 
     Three colours: 0 unvisited, 1 on the current DFS path, 2 finished. An edge to
-    a vertex coloured 1 is a back edge, which closes a cycle.
+    a vertex coloured 1 is a back edge, which closes a cycle. One pass answers
+    both "is there a cycle?" and "what order?".
     """
     colour = [0] * n
+    finish: list[int] = []
     for root in range(n):
         if colour[root]:
             continue
         colour[root] = 1
-        stack: list[tuple[int, Sequence[int], int]] = [(root, neighbours(root), 0)]
+        stack: list[tuple[int, Iterator[int]]] = [(root, iter(neighbours(root)))]
         while stack:
-            u, adj, i = stack[-1]
-            if i == len(adj):
+            u, rest = stack[-1]
+            v = next(rest, _DONE)
+            if v == _DONE:
                 stack.pop()
                 colour[u] = 2
-                continue
-            stack[-1] = (u, adj, i + 1)
-            v = adj[i]
-            if colour[v] == 1:
-                return True
-            if colour[v] == 0:
+                finish.append(u)
+            elif colour[v] == 1:
+                return None
+            elif colour[v] == 0:
                 colour[v] = 1
-                stack.append((v, neighbours(v), 0))
-    return False
+                stack.append((v, iter(neighbours(v))))
+    return finish
+
+
+def has_directed_cycle(neighbours: Neighbours, n: int) -> bool:
+    """True if the directed graph on vertices 0..n-1 has a cycle (a self-loop counts)."""
+    return directed_finish_order(neighbours, n) is None
 
 
 def bridges_and_cut_vertices(
@@ -86,6 +126,8 @@ def bridges_and_cut_vertices(
 
     Returns (bridges as (parent, child) pairs in finishing order, is_cut_vertex).
     Assumes no parallel edges (the graph classes reject them).
+
+    Time O(V + E); extra space O(V).
     """
     disc = [-1] * n
     low = [-1] * n
@@ -99,18 +141,17 @@ def bridges_and_cut_vertices(
             continue
         disc[root] = low[root] = time
         time += 1
-        stack: list[tuple[int, Sequence[int], int]] = [(root, neighbours(root), 0)]
+        stack: list[tuple[int, Iterator[int]]] = [(root, iter(neighbours(root)))]
         while stack:
-            u, adj, i = stack[-1]
-            if i < len(adj):
-                stack[-1] = (u, adj, i + 1)
-                v = adj[i]
+            u, rest = stack[-1]
+            v = next(rest, _DONE)
+            if v != _DONE:
                 if disc[v] == -1:
                     parent[v] = u
                     children[u] += 1
                     disc[v] = low[v] = time
                     time += 1
-                    stack.append((v, neighbours(v), 0))
+                    stack.append((v, iter(neighbours(v))))
                 elif v != parent[u]:
                     low[u] = min(low[u], disc[v])
                 continue

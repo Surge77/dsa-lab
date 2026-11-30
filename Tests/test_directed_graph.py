@@ -50,6 +50,17 @@ def test_traversals_reach_only_forward():
     assert not graph.has_path(2, 0)
 
 
+def test_dfs_goes_deep_before_wide():
+    """
+    0 -> 1 -> 3 and 0 -> 2. Depth-first reaches 3 (a grandchild) before 2 (a
+    sibling of 1) whichever child it tries first; breadth-first never does.
+    """
+    order = items(graph_of(4, [(0, 1), (1, 3), (0, 2)]).dfs(0))
+    assert order[0] == 0 and sorted(order) == [0, 1, 2, 3]
+    assert order in ([0, 1, 3, 2], [0, 2, 1, 3])
+    assert order.index(3) == order.index(1) + 1
+
+
 def test_topological_sort_respects_every_edge():
     edges = [(5, 2), (5, 0), (4, 0), (4, 1), (2, 3), (3, 1)]
     order = graph_of(6, edges).topological_sort()

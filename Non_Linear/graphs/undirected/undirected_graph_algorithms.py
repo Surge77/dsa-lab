@@ -2,7 +2,7 @@
 from collections import deque
 
 # If you need Array and LinkedList (for custom queues or BFS), import them like:
-from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices
+from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices, reaches
 from Non_Linear.graphs.undirected.undirected_graph_base import Graph
 
 
@@ -262,28 +262,15 @@ def has_path_dfs(graph: Graph, start: int, end: int) -> bool:
     """
     Checks if there exists a path between two vertices using DFS.
 
-    Uses an explicit stack, so the search depth is not limited by Python's
-    recursion limit.
+    Iterative (see dfs_iter.reaches): it explores in recursive-DFS order and
+    stops as soon as `end` is discovered.
 
     Time Complexity: O(V + E)
     Space Complexity: O(V) for the visited array and the stack.
     """
     graph._validate_vertex(start)
     graph._validate_vertex(end)
-
-    visited = [False] * graph.vertex_count()
-    visited[start] = True
-    stack = [start]
-    while stack:
-        u = stack.pop()
-        if u == end:
-            return True
-        for i in range(len(graph.adj[u])):
-            v = graph.adj[u].get(i)
-            if not visited[v]:
-                visited[v] = True
-                stack.append(v)
-    return False
+    return reaches(graph._neighbours, start, end, graph.vertex_count())
 
 
 def find_bridges(graph: Graph):

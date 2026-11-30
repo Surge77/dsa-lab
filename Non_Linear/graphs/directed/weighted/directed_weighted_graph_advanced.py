@@ -1,5 +1,6 @@
 from Linear.arrays import MyArray as Array
-from Non_Linear.graphs.dfs_iter import dfs_orders, has_directed_cycle
+from Non_Linear.graphs.dfs_iter import directed_finish_order, has_directed_cycle
+from Non_Linear.graphs.dfs_iter import weighted_neighbours as _neighbours
 from Non_Linear.graphs.directed.weighted.directed_weighted_graph_base import DirectedWeightedGraph
 
 INF = float('inf')
@@ -23,14 +24,9 @@ def topological_sort(graph: DirectedWeightedGraph) -> Array:
 
     Time Complexity: O(V + E)
     """
-    if has_cycle(graph):
+    order = directed_finish_order(_neighbours(graph), graph.vertex_count())
+    if order is None:
         raise ValueError("Topological sort not possible: Graph contains a cycle.")
-    V = graph.vertex_count()
-    visited = [False] * V
-    order: list[int] = []
-    for u in range(V):
-        if not visited[u]:
-            order.extend(dfs_orders(_neighbours(graph), u, visited)[1])
     sorted_order = Array()
     for u in reversed(order):
         sorted_order.append(u)
@@ -171,9 +167,3 @@ def shortest_path_dag(graph: DirectedWeightedGraph, start: int) -> Array:
                 if dist.get(u) + w < dist.get(v):
                     dist.set(v, dist.get(u) + w)
     return dist
-
-def _neighbours(graph):
-    """Adjacency of each vertex as a plain list of neighbour ids (weights dropped)."""
-    def of(u: int) -> list[int]:
-        return [graph.adj[u].get(i)[0] for i in range(len(graph.adj[u]))]
-    return of

@@ -1,5 +1,6 @@
 from Linear.arrays import MyArray as Array
-from Non_Linear.graphs.dfs_iter import dfs_orders
+from Non_Linear.graphs.dfs_iter import dfs_orders, reaches
+from Non_Linear.graphs.dfs_iter import weighted_neighbours as _neighbours
 from Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_base import (
     UndirectedWeightedGraph,
 )
@@ -65,17 +66,13 @@ def dfs(graph: UndirectedWeightedGraph, start: int) -> Array:
 
 def has_path(graph: UndirectedWeightedGraph, u: int, v: int) -> bool:
     """
-    Check if there is a path from u to v (iterative DFS).
+    Check if there is a path from u to v (iterative DFS that stops at v).
 
     Time Complexity: O(V + E)
     """
     graph._validate_vertex(u)
     graph._validate_vertex(v)
-    if u == v:
-        return True
-    visited = [False] * graph.vertex_count()
-    dfs_orders(_neighbours(graph), u, visited)
-    return visited[v]
+    return reaches(_neighbours(graph), u, v, graph.vertex_count())
 
 
 def connected_components(graph: UndirectedWeightedGraph) -> Array:
@@ -242,13 +239,6 @@ def floyd_warshall(graph: UndirectedWeightedGraph):
                     dist.get(i).set(j, dist.get(i).get(k) + dist.get(k).get(j))
 
     return dist
-
-def _neighbours(graph):
-    """Adjacency of each vertex as a plain list of neighbour ids (weights dropped)."""
-    def of(u: int) -> list[int]:
-        return [graph.adj[u].get(i)[0] for i in range(len(graph.adj[u]))]
-    return of
-
 
 def _array(values) -> Array:
     result = Array()

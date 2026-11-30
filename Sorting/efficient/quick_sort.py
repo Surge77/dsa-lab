@@ -13,7 +13,7 @@
 #   After partition(lo, hi) returns (lt, gt): arr[lt:gt+1] all equal the
 #   pivot and are final, arr[lo:lt] < pivot < arr[gt+1:hi+1].
 #
-# COMPLEXITY  best O(n log n) | avg O(n log n) | worst O(n^2)
+# COMPLEXITY  best O(n) | avg O(n log n) | worst O(n^2)
 # SPACE       O(log n)
 # PROPERTIES  stable no  in-place yes  adaptive no
 #

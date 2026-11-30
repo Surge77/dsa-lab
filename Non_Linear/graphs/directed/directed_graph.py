@@ -48,7 +48,7 @@
 
 from Linear.arrays import MyArray as Array
 from Linear.singly_linked_list import SinglyLinkedList as LinkedList
-from Non_Linear.graphs.dfs_iter import dfs_orders, has_directed_cycle
+from Non_Linear.graphs.dfs_iter import dfs_orders, directed_finish_order, has_directed_cycle
 
 
 class DirectedGraph:
@@ -298,9 +298,9 @@ class DirectedGraph:
                     queue.append(v)
         return order
 
-    def _neighbours(self, u: int) -> list[int]:
-        row = self.adj.get(u)
-        return [row.get(i) for i in range(len(row))]
+    def _neighbours(self, u: int):
+        """u's out-neighbours, read lazily from its linked list (O(1) each, unlike get(i))."""
+        return iter(self.adj.get(u))
 
     def dfs(self, start: int) -> Array:
         """
@@ -397,7 +397,7 @@ class DirectedGraph:
         scc_list = []
         for u in reversed(finish):
             if not visited[u]:
-                scc_list.append(dfs_orders(reversed_adj.__getitem__, u, visited)[0])
+                scc_list.append(dfs_orders(lambda w: reversed_adj[w], u, visited)[0])
         return scc_list
 
     def topological_sort(self):
@@ -411,13 +411,9 @@ class DirectedGraph:
         Returns:
             List[int]: Vertices in topological order.
         """
-        if self.has_cycle():
+        finish = directed_finish_order(self._neighbours, self.n)
+        if finish is None:
             raise ValueError("Graph contains a cycle. Topological sort not possible.")
-        visited = [False] * self.n
-        finish: list[int] = []
-        for u in range(self.n):
-            if not visited[u]:
-                finish.extend(dfs_orders(self._neighbours, u, visited)[1])
         finish.reverse()
         return finish
 

@@ -167,7 +167,7 @@ SORTING_TOPICS = [
             "After partition(lo, hi) returns (lt, gt): arr[lt:gt+1] all equal "
             "the pivot and are final, arr[lo:lt] < pivot < arr[gt+1:hi+1]."
         ),
-        complexity=C("O(n log n)", "O(n log n)", "O(n^2)", "O(log n)"),
+        complexity=C("O(n)", "O(n log n)", "O(n^2)", "O(log n)"),
         stable=False,
         in_place=True,
         adaptive=False,
