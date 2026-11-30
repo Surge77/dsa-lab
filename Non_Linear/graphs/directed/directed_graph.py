@@ -48,6 +48,7 @@
 
 from Linear.arrays import MyArray as Array
 from Linear.singly_linked_list import SinglyLinkedList as LinkedList
+from Non_Linear.graphs.dfs_iter import dfs_orders, has_directed_cycle
 
 
 class DirectedGraph:
@@ -297,9 +298,16 @@ class DirectedGraph:
                     queue.append(v)
         return order
 
+    def _neighbours(self, u: int) -> list[int]:
+        row = self.adj.get(u)
+        return [row.get(i) for i in range(len(row))]
+
     def dfs(self, start: int) -> Array:
         """
-        Depth-first search from `start` (recursive).
+        Depth-first search from `start`.
+
+        Iterative (explicit stack, see dfs_iter.py), so a path longer than
+        Python's recursion limit is fine.
 
         Returns:
             Array: the vertices reachable from `start`, in the order DFS first visits them.
@@ -311,17 +319,10 @@ class DirectedGraph:
         """
         self._validate_vertex(start)
         visited = [False] * self.n
+        preorder, _ = dfs_orders(self._neighbours, start, visited)
         order = Array()
-
-        def _dfs(u):
-            visited[u] = True
+        for u in preorder:
             order.append(u)
-            for i in range(len(self.adj.get(u))):
-                v = self.adj.get(u).get(i)
-                if not visited[v]:
-                    _dfs(v)
-
-        _dfs(start)
         return order
 
     def has_path(self, u: int, v: int) -> bool:
@@ -367,8 +368,14 @@ class DirectedGraph:
 
     def connected_components(self):
         """
-        Finds all Strongly Connected Components (SCCs) in the directed graph
-        using Kosaraju's algorithm.
+        Finds all Strongly Connected Components (SCCs) using Kosaraju's algorithm.
+
+        1. DFS the graph and record vertices by finishing time.
+        2. Reverse every edge.
+        3. Take vertices in decreasing finishing time; each DFS on the reversed
+           graph from an unvisited one collects exactly one SCC.
+
+        Both passes are iterative, so long chains do not hit the recursion limit.
 
         Returns:
             List[List[int]]: A list of SCCs, each SCC is a list of vertices.
@@ -376,53 +383,26 @@ class DirectedGraph:
         Time Complexity: O(V + E)
         """
         visited = [False] * self.n
-        stack = []
-
-        # Step 1: Fill vertices in stack according to their finishing times
-        def dfs_fill(u):
-            visited[u] = True
-            for i in range(len(self.adj.get(u))):
-                v = self.adj.get(u).get(i)
-                if not visited[v]:
-                    dfs_fill(v)
-            stack.append(u)
-
+        finish: list[int] = []
         for u in range(self.n):
             if not visited[u]:
-                dfs_fill(u)
+                finish.extend(dfs_orders(self._neighbours, u, visited)[1])
 
-        # Step 2: Reverse the graph
-        reversed_graph = DirectedGraph(self.n)
+        reversed_adj: list[list[int]] = [[] for _ in range(self.n)]
         for u in range(self.n):
-            for i in range(len(self.adj.get(u))):
-                v = self.adj.get(u).get(i)
-                reversed_graph.add_edge(v, u)
+            for v in self._neighbours(u):
+                reversed_adj[v].append(u)
 
-        # Step 3: Perform DFS on reversed graph using the stack order
         visited = [False] * self.n
         scc_list = []
-
-        def dfs_collect(u, component):
-            visited[u] = True
-            component.append(u)
-            for i in range(len(reversed_graph.adj.get(u))):
-                v = reversed_graph.adj.get(u).get(i)
-                if not visited[v]:
-                    dfs_collect(v, component)
-
-        while stack:
-            u = stack.pop()
+        for u in reversed(finish):
             if not visited[u]:
-                component = []
-                dfs_collect(u, component)
-                scc_list.append(component)
-
+                scc_list.append(dfs_orders(reversed_adj.__getitem__, u, visited)[0])
         return scc_list
-
 
     def topological_sort(self):
         """
-        Returns a topological order of vertices in the directed graph.
+        Returns a topological order of vertices (DFS finishing order, reversed).
         Works only if the graph is a DAG (Directed Acyclic Graph).
 
         Raises:
@@ -431,67 +411,23 @@ class DirectedGraph:
         Returns:
             List[int]: Vertices in topological order.
         """
-        visited = [0] * self.n  # 0 = unvisited, 1 = visiting, 2 = visited
-        stack = []
-        has_cycle = [False]  # To detect cycles (use list as mutable flag)
-
-        def dfs(u):
-            if visited[u] == 1:  # back edge detected
-                has_cycle[0] = True
-                return
-            if visited[u] == 2:
-                return
-            visited[u] = 1  # mark as visiting
-            for i in range(len(self.adj.get(u))):
-                v = self.adj.get(u).get(i)
-                dfs(v)
-            visited[u] = 2  # mark as visited
-            stack.append(u)
-
-        for u in range(self.n):
-            if visited[u] == 0:
-                dfs(u)
-
-        if has_cycle[0]:
+        if self.has_cycle():
             raise ValueError("Graph contains a cycle. Topological sort not possible.")
-
-        stack.reverse()
-        return stack
-
+        visited = [False] * self.n
+        finish: list[int] = []
+        for u in range(self.n):
+            if not visited[u]:
+                finish.extend(dfs_orders(self._neighbours, u, visited)[1])
+        finish.reverse()
+        return finish
 
     def has_cycle(self) -> bool:
         """
-        Detects if the directed graph contains a cycle.
-
-        Returns:
-            bool: True if a cycle exists, otherwise False.
+        Detects if the directed graph contains a cycle (a back edge in DFS).
 
         Time Complexity: O(V + E)
         """
-        visited = [False] * self.n
-        rec_stack = [False] * self.n
-
-        def dfs(u: int) -> bool:
-            visited[u] = True
-            rec_stack[u] = True
-
-            for i in range(len(self.adj.get(u))):
-                v = self.adj.get(u).get(i)
-                if not visited[v]:
-                    if dfs(v):
-                        return True
-                elif rec_stack[v]:  # Back-edge found
-                    return True
-
-            rec_stack[u] = False  # Remove from recursion stack
-            return False
-
-        for u in range(self.n):
-            if not visited[u]:
-                if dfs(u):
-                    return True
-        return False
-
+        return has_directed_cycle(self._neighbours, self.n)
 
     def clone(self):
         """

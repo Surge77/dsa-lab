@@ -1,4 +1,5 @@
 from Linear.arrays import MyArray as Array
+from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices
 from Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_base import (
     UndirectedWeightedGraph,
 )
@@ -7,121 +8,34 @@ INF = float('inf')
 
 def find_bridges(graph: UndirectedWeightedGraph):
     """
-    Find all bridges in the undirected graph using Tarjan's algorithm.
-
-    Args:
-        graph (UndirectedWeightedGraph): The graph.
+    Find all bridges using Tarjan's low-link DFS (iterative; see dfs_iter.py).
 
     Returns:
         Array: List of bridges as (u, v) pairs.
 
     Time Complexity: O(V + E)
     """
-    V = graph.vertex_count()
-    visited = Array()
-    disc = Array()
-    low = Array()
-    parent = Array()
-    bridges = Array()
-
-    for _ in range(V):
-        visited.append(False)
-        disc.append(-1)
-        low.append(-1)
-        parent.append(-1)
-
-    time = [0]  # Use list for mutability in nested function
-
-    def dfs(u: int):
-        visited.set(u, True)
-        disc.set(u, time[0])
-        low.set(u, time[0])
-        time[0] += 1
-
-        for i in range(len(graph.adj[u])):
-            v, _ = graph.adj[u].get(i)
-            if not visited.get(v):
-                parent.set(v, u)
-                dfs(v)
-                low.set(u, min(low.get(u), low.get(v)))
-
-                if low.get(v) > disc.get(u):
-                    bridges.append((u, v))
-            elif v != parent.get(u):
-                low.set(u, min(low.get(u), disc.get(v)))
-
-    for i in range(V):
-        if not visited.get(i):
-            dfs(i)
-
-    return bridges
+    bridges, _ = bridges_and_cut_vertices(_neighbours(graph), graph.vertex_count())
+    result = Array()
+    for edge in bridges:
+        result.append(edge)
+    return result
 
 
 def find_articulation_points(graph: UndirectedWeightedGraph):
     """
-    Find articulation points in the graph using Tarjan's algorithm.
-
-    Args:
-        graph (UndirectedWeightedGraph): The graph.
+    Find articulation points using Tarjan's low-link DFS (iterative).
 
     Returns:
-        Array: List of articulation points.
+        Array: articulation points in increasing order.
 
     Time Complexity: O(V + E)
     """
-    V = graph.vertex_count()
-    visited = Array()
-    disc = Array()
-    low = Array()
-    parent = Array()
-    ap = Array()  # Boolean array to track articulation points
-
-    for _ in range(V):
-        visited.append(False)
-        disc.append(-1)
-        low.append(-1)
-        parent.append(-1)
-        ap.append(False)
-
-    time = [0]
-
-    def dfs(u: int):
-        children = 0
-        visited.set(u, True)
-        disc.set(u, time[0])
-        low.set(u, time[0])
-        time[0] += 1
-
-        for i in range(len(graph.adj[u])):
-            v, _ = graph.adj[u].get(i)
-            if not visited.get(v):
-                parent.set(v, u)
-                children += 1
-                dfs(v)
-
-                low.set(u, min(low.get(u), low.get(v)))
-
-                # (1) u is root and has 2+ children
-                if parent.get(u) == -1 and children > 1:
-                    ap.set(u, True)
-
-                # (2) u is not root and low[v] >= disc[u]
-                if parent.get(u) != -1 and low.get(v) >= disc.get(u):
-                    ap.set(u, True)
-
-            elif v != parent.get(u):
-                low.set(u, min(low.get(u), disc.get(v)))
-
-    for i in range(V):
-        if not visited.get(i):
-            dfs(i)
-
-    # Collect articulation points
+    _, cut = bridges_and_cut_vertices(_neighbours(graph), graph.vertex_count())
     result = Array()
-    for i in range(V):
-        if ap.get(i):
-            result.append(i)
-
+    for u, is_cut in enumerate(cut):
+        if is_cut:
+            result.append(u)
     return result
 
 
@@ -271,3 +185,9 @@ def minimum_cut(graph: UndirectedWeightedGraph) -> float:
         active.delete(active.index_of(last))
 
     return best
+
+def _neighbours(graph):
+    """Adjacency of each vertex as a plain list of neighbour ids (weights dropped)."""
+    def of(u: int) -> list[int]:
+        return [graph.adj[u].get(i)[0] for i in range(len(graph.adj[u]))]
+    return of

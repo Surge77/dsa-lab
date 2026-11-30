@@ -1,4 +1,5 @@
 from Linear.arrays import MyArray as Array
+from Non_Linear.graphs.dfs_iter import dfs_orders
 from Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_base import (
     UndirectedWeightedGraph,
 )
@@ -48,82 +49,38 @@ def bfs(graph: UndirectedWeightedGraph, start: int) -> Array:
 
 def dfs(graph: UndirectedWeightedGraph, start: int) -> Array:
     """
-    Perform Depth-First Search (DFS) on an undirected weighted graph.
-
-    Args:
-        graph (UndirectedWeightedGraph): The graph instance.
-        start (int): Starting vertex.
+    Depth-First Search; ignores weights. Iterative (see dfs_iter.py), so it is
+    not limited by Python's recursion limit.
 
     Returns:
-        Array: Vertices in DFS traversal order.
+        Array: vertices in the order DFS first visits them.
 
     Time Complexity: O(V + E)
-    Space Complexity: O(V) (recursion stack + visited array)
     """
     graph._validate_vertex(start)
-    V = graph.vertex_count()
-
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    result = Array()
-
-    def dfs_recursive(node: int):
-        visited.set(node, True)
-        result.append(node)
-        for i in range(len(graph.adj[node])):
-            neighbor, _ = graph.adj[node].get(i)
-            if not visited.get(neighbor):
-                dfs_recursive(neighbor)
-
-    dfs_recursive(start)
-    return result
+    visited = [False] * graph.vertex_count()
+    preorder, _ = dfs_orders(_neighbours(graph), start, visited)
+    return _array(preorder)
 
 
 def has_path(graph: UndirectedWeightedGraph, u: int, v: int) -> bool:
     """
-    Check if there exists a path between vertices u and v.
-
-    Args:
-        graph (UndirectedWeightedGraph): The graph instance.
-        u (int): Start vertex.
-        v (int): Destination vertex.
-
-    Returns:
-        bool: True if a path exists, False otherwise.
+    Check if there is a path from u to v (iterative DFS).
 
     Time Complexity: O(V + E)
-    Space Complexity: O(V)
     """
     graph._validate_vertex(u)
     graph._validate_vertex(v)
-
     if u == v:
         return True
-
-    V = graph.vertex_count()
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    def dfs_check(node: int):
-        visited.set(node, True)
-        if node == v:
-            return True
-        for i in range(len(graph.adj[node])):
-            neighbor, _ = graph.adj[node].get(i)
-            if not visited.get(neighbor):
-                if dfs_check(neighbor):
-                    return True
-        return False
-
-    return dfs_check(u)
+    visited = [False] * graph.vertex_count()
+    dfs_orders(_neighbours(graph), u, visited)
+    return visited[v]
 
 
 def connected_components(graph: UndirectedWeightedGraph) -> Array:
     """
-    Find all connected components in the undirected graph.
+    Find all connected components (iterative DFS from each unvisited vertex).
 
     Returns:
         Array: An Array where each element is another Array containing vertices of a component.
@@ -131,26 +88,11 @@ def connected_components(graph: UndirectedWeightedGraph) -> Array:
     Time Complexity: O(V + E)
     """
     V = graph.vertex_count()
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
+    visited = [False] * V
     components = Array()
-
-    def dfs_collect(node: int, comp: Array):
-        visited.set(node, True)
-        comp.append(node)
-        for i in range(len(graph.adj[node])):
-            neighbor, _ = graph.adj[node].get(i)
-            if not visited.get(neighbor):
-                dfs_collect(neighbor, comp)
-
-    for i in range(V):
-        if not visited.get(i):
-            comp = Array()
-            dfs_collect(i, comp)
-            components.append(comp)
-
+    for u in range(V):
+        if not visited[u]:
+            components.append(_array(dfs_orders(_neighbours(graph), u, visited)[0]))
     return components
 
 
@@ -300,3 +242,16 @@ def floyd_warshall(graph: UndirectedWeightedGraph):
                     dist.get(i).set(j, dist.get(i).get(k) + dist.get(k).get(j))
 
     return dist
+
+def _neighbours(graph):
+    """Adjacency of each vertex as a plain list of neighbour ids (weights dropped)."""
+    def of(u: int) -> list[int]:
+        return [graph.adj[u].get(i)[0] for i in range(len(graph.adj[u]))]
+    return of
+
+
+def _array(values) -> Array:
+    result = Array()
+    for value in values:
+        result.append(value)
+    return result
