@@ -14,6 +14,11 @@ from dataclasses import dataclass, field
 
 UNKNOWN = "—"
 
+# Families kept for curiosity rather than interviews (sleep sort, bogosort, sorting
+# networks, tape-era external sorts). `drill.py` never schedules an unseen topic
+# from these on its own; `--topic <slug>` still drills them.
+EXTRA_FAMILIES = frozenset({"Sorting / specialized", "Sorting / network", "Sorting / external"})
+
 
 @dataclass(frozen=True)
 class Complexity:
@@ -79,6 +84,11 @@ class Topic:
     def all_paths(self) -> list[str]:
         """Every implementation file this Topic is responsible for."""
         return [self.path] + [m.replace(".", "/") + ".py" for m in self.also_covers]
+
+    @property
+    def is_extra(self) -> bool:
+        """True for curiosity topics that the drill does not schedule by itself."""
+        return self.family in EXTRA_FAMILIES
 
     @property
     def is_sort(self) -> bool:

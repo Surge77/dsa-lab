@@ -152,7 +152,8 @@ class History:
         for topic in curriculum.ALL_TOPICS:
             record = self.records.get(topic.slug)
             if record is None or record.is_new:
-                unseen.append(topic)
+                if not topic.is_extra:  # extras are drilled only on request
+                    unseen.append(topic)
                 continue
             days = record.days_until_due(today)
             if days is not None and days <= 0:

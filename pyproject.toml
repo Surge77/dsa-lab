@@ -39,7 +39,7 @@ Issues = "https://github.com/Surge77/dsa-lab/issues"
 py-modules = ["drill"]
 
 [tool.setuptools.packages.find]
-include = ["Linear*", "Hash*", "Non_Linear*", "Searching*", "Sorting*", "Strings*", "Utils*", "curriculum*", "drills*"]
+include = ["Linear*", "Hash*", "Non_Linear*", "Searching*", "Sorting*", "Strings*", "Dynamic_Programming*", "Number_Theory*", "Bit_Manipulation*", "Utils*", "curriculum*", "drills*"]
 
 [tool.pytest.ini_options]
 testpaths = ["Tests"]
@@ -51,7 +51,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["Linear", "Hash", "Non_Linear", "Searching", "Sorting", "Strings", "Utils"]
+source = ["Linear", "Hash", "Non_Linear", "Searching", "Sorting", "Strings", "Dynamic_Programming", "Number_Theory", "Bit_Manipulation", "Utils"]
 omit = ["*/__init__.py"]
 
 [tool.coverage.report]

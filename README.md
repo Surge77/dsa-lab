@@ -51,7 +51,8 @@ $ python drill.py --topic quick_sort
 
 The prompt shows the invariant and the target complexity, but not the code, the pitfalls or the interview
 problems. `--check` grades your file with `Utils/contracts.py`, the contract the reference implementations meet
-in CI. A pass lengthens the interval before the next review (1, 3, 7, 16, 35, then 90 days); a fail resets it to
+in CI. The curiosity sorts (sleep sort, bogosort, sorting networks, external sorts) are never
+scheduled on their own; drill them with `--topic <slug>`. A pass lengthens the interval before the next review (1, 3, 7, 16, 35, then 90 days); a fail resets it to
 one day.
 
 | Command | Purpose |
@@ -69,12 +70,15 @@ one day.
 
 | Path | Contents |
 |---|---|
-| `Linear/` | Dynamic array, stack, queue, circular queue, deque, singly and doubly linked lists. |
+| `Linear/` | Dynamic array, stack, queue, circular queue, deque, singly and doubly linked lists, monotonic stack and deque. |
 | `Hash/` | Hash map and hash set (separate chaining), and an LRU cache built on them. |
-| `Non_Linear/` | Binary tree, BST, AVL tree, traversals, heaps, trie, union-find, range-query structures (segment tree, Fenwick tree, sparse table), and four graph variants with their algorithms, including Kahn, Tarjan and bipartite checks. |
+| `Non_Linear/` | Binary tree, BST, AVL tree, traversals, heaps, trie, union-find, range-query structures (segment tree with and without lazy propagation, Fenwick tree, sparse table), binary lifting for LCA, and four graph variants with their algorithms, including Kahn, Tarjan, bipartite checks and 0-1 BFS. |
 | `Sorting/` | Sorting algorithms, grouped by family. |
 | `Searching/` | Searching algorithms, grouped by family. |
 | `Strings/` | String matching: KMP (prefix function), the Z-function, and rolling hashes (Rabin-Karp). |
+| `Dynamic_Programming/` | Knapsack (0/1 and unbounded), longest increasing subsequence, LCS and edit distance, interval DP (matrix chain), bitmask DP (travelling salesman). |
+| `Number_Theory/` | GCD, extended GCD and modular inverse, sieve and smallest prime factors, fast power and nCr mod p. |
+| `Bit_Manipulation/` | Popcount, lowest set bit, submask enumeration, XOR pairing, Gray code. |
 | `curriculum/` | One `Topic` record per concept: mental model, invariant, complexity, use cases, pitfalls, interview problems. |
 | `drills/` | Stub generation, grading and the review schedule. |
 | `Utils/` | Tracing (`trace.py`), empirical complexity (`complexity.py`), test contracts (`contracts.py`), generation (`sync.py`). |
