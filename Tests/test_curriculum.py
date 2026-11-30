@@ -18,7 +18,7 @@ import pytest
 import curriculum
 from Utils import sync
 
-SOURCE_DIRS = ["Linear", "Hash", "Non_Linear", "Searching", "Sorting"]
+SOURCE_DIRS = ["Linear", "Hash", "Non_Linear", "Searching", "Sorting", "Strings"]
 
 # Files deliberately not treated as standalone concepts, with the reason.
 NOT_CONCEPTS = {

@@ -56,7 +56,7 @@ jobs:
           python - <<'PY'
           import importlib, pkgutil, sys
           failures = []
-          for name in ["Linear", "Hash", "Non_Linear", "Sorting", "Searching", "Utils", "curriculum", "drills"]:
+          for name in ["Linear", "Hash", "Non_Linear", "Sorting", "Searching", "Strings", "Utils", "curriculum", "drills"]:
               package = importlib.import_module(name)
               for module in pkgutil.walk_packages(package.__path__, name + "."):
                   try:

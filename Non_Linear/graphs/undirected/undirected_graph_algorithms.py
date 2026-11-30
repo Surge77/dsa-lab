@@ -3,6 +3,7 @@ from collections import deque
 
 # If you need Array and LinkedList (for custom queues or BFS), import them like:
 from Non_Linear.graphs.dfs_iter import bridges_and_cut_vertices, reaches
+from Non_Linear.graphs.undirected.bipartite import two_coloring
 from Non_Linear.graphs.undirected.undirected_graph_base import Graph
 
 
@@ -42,92 +43,31 @@ def cycle_detection(graph: Graph) -> bool:
 
 def is_bipartite(graph: Graph) -> bool:
     """
-    Checks if the given undirected graph is bipartite using BFS coloring.
+    True if the graph can be two-coloured so that every edge joins different colours.
 
-    A graph is bipartite if we can color its vertices with two colors
-    such that no two adjacent vertices share the same color.
-
-    This is a simpler subset of the graph coloring problem.
-
-    Goal: Check if the graph can be colored with just 2 colors (like 0 and 1).
-
-    Args:
-        graph (Graph): The undirected graph instance.
-
-    Returns:
-        bool: True if the graph is bipartite, False otherwise.
+    Kept here for existing callers; the algorithm lives in
+    Non_Linear/graphs/undirected/bipartite.py (its own drill topic).
 
     Time Complexity: O(V + E)
-    Space Complexity: O(V) for color tracking
     """
-    color = [-1] * graph.vertex_count()  # -1 means uncolored
+    return two_coloring(graph) is not None
 
-    def bfs_check(start: int) -> bool:
-        from collections import deque
-        queue = deque()
-        queue.append(start)
-        color[start] = 0  # Start coloring with 0
-
-        while queue:
-            u = queue.popleft()
-            for i in range(len(graph.adj[u])):
-                v = graph.adj[u].get(i)
-                if color[v] == -1:
-                    # Assign opposite color to neighbor
-                    color[v] = 1 - color[u]
-                    queue.append(v)
-                elif color[v] == color[u]:
-                    # Neighbor has same color, not bipartite
-                    return False
-        return True
-
-    # Check for each disconnected component
-    for u in range(graph.vertex_count()):
-        if color[u] == -1:
-            if not bfs_check(u):
-                return False
-    return True
 
 def get_bipartite_groups(graph: Graph):
     """
-    Returns the two sets (groups) of vertices if the graph is bipartite.
-
-    Returns ([], []) if the graph is not bipartite.
+    The two colour classes, each in increasing vertex order, or ([], []) if the
+    graph is not bipartite. Built on bipartite.two_coloring.
 
     Time Complexity: O(V + E)
     Space Complexity: O(V)
     """
-    n = graph.vertex_count()
-    color = [-1] * n
-    group_a, group_b = [], []
-
-    def bfs_coloring(start: int) -> bool:
-        queue = deque([start])
-        color[start] = 0
-        group_a.append(start)
-
-        while queue:
-            u = queue.popleft()
-            for i in range(len(graph.adj[u])):
-                v = graph.adj[u].get(i)
-                if color[v] == -1:
-                    color[v] = 1 - color[u]
-                    if color[v] == 0:
-                        group_a.append(v)
-                    else:
-                        group_b.append(v)
-                    queue.append(v)
-                elif color[v] == color[u]:
-                    return False
-        return True
-
-    for u in range(n):
-        if color[u] == -1:
-            # If this component is not bipartite, fail early
-            if not bfs_coloring(u):
-                return [], []
-
-    return group_a, group_b
+    colour = two_coloring(graph)
+    if colour is None:
+        return [], []
+    return (
+        [v for v, c in enumerate(colour) if c == 0],
+        [v for v, c in enumerate(colour) if c == 1],
+    )
 
 
 def shortest_path_bfs(graph: Graph, start: int):
