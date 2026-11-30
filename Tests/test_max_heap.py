@@ -10,8 +10,10 @@ class TestMaxHeap(unittest.TestCase):
 
     def test_empty_heap(self):
         self.assertEqual(len(self.heap), 0)
-        self.assertIsNone(self.heap.get_max())
-        self.assertIsNone(self.heap.extract_max())
+        with self.assertRaises(IndexError):
+            self.heap.get_max()
+        with self.assertRaises(IndexError):
+            self.heap.extract_max()
 
     def test_single_insert(self):
         self.heap.insert(42)

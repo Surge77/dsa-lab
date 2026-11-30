@@ -90,10 +90,14 @@ class DisjointSet:
             self.parent.set(x, self.find(self.parent.get(x)))  # Path Compression
         return self.parent.get(x)
 
-    def union(self, x: int, y: int):
+    def union(self, x: int, y: int) -> bool:
         """
         Merge the sets containing x and y.
         Uses Union by Rank to keep the tree shallow.
+
+        Returns True if two different sets were merged, False if x and y were
+        already connected. Kruskal's algorithm and cycle detection both need
+        exactly that answer, so they need not call find() twice first.
 
         Time Complexity: Amortized O(α(n))
         """
@@ -103,15 +107,17 @@ class DisjointSet:
         root_x = self.find(x)
         root_y = self.find(y)
 
-        if root_x != root_y:
-            # Attach smaller tree under the larger one
-            if self.rank.get(root_x) < self.rank.get(root_y):
-                self.parent.set(root_x, root_y)
-            elif self.rank.get(root_x) > self.rank.get(root_y):
-                self.parent.set(root_y, root_x)
-            else:
-                self.parent.set(root_y, root_x)
-                self.rank.set(root_x, self.rank.get(root_x) + 1)
+        if root_x == root_y:
+            return False
+        # Attach smaller tree under the larger one
+        if self.rank.get(root_x) < self.rank.get(root_y):
+            self.parent.set(root_x, root_y)
+        elif self.rank.get(root_x) > self.rank.get(root_y):
+            self.parent.set(root_y, root_x)
+        else:
+            self.parent.set(root_y, root_x)
+            self.rank.set(root_x, self.rank.get(root_x) + 1)
+        return True
 
     def connected(self, x: int, y: int) -> bool:
         """
