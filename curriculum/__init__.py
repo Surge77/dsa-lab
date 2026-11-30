@@ -12,6 +12,7 @@ So the index cannot go stale and a file's header cannot contradict the index.
 Add a concept in one of the family modules and it appears in all four places.
 """
 
+from curriculum.advanced_structures import ADVANCED_STRUCTURE_TOPICS
 from curriculum.graph_algorithms import GRAPH_ALGORITHM_TOPICS
 from curriculum.range_queries import RANGE_QUERY_TOPICS
 from curriculum.schema import Complexity, Topic
@@ -33,6 +34,7 @@ __all__ = [
 
 ALL_TOPICS: list[Topic] = [
     *STRUCTURE_TOPICS,
+    *ADVANCED_STRUCTURE_TOPICS,
     *GRAPH_ALGORITHM_TOPICS,
     *RANGE_QUERY_TOPICS,
     *SORTING_TOPICS,

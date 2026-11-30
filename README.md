@@ -70,10 +70,11 @@ one day.
 | Path | Contents |
 |---|---|
 | `Linear/` | Dynamic array, stack, queue, circular queue, deque, singly and doubly linked lists. |
-| `Hash/` | Hash map and hash set (separate chaining). |
-| `Non_Linear/` | Binary tree, BST, traversals, heaps, trie, union-find, and four graph variants with their algorithms. |
+| `Hash/` | Hash map and hash set (separate chaining), and an LRU cache built on them. |
+| `Non_Linear/` | Binary tree, BST, AVL tree, traversals, heaps, trie, union-find, range-query structures (segment tree, Fenwick tree, sparse table), and four graph variants with their algorithms, including Kahn, Tarjan and bipartite checks. |
 | `Sorting/` | Sorting algorithms, grouped by family. |
 | `Searching/` | Searching algorithms, grouped by family. |
+| `Strings/` | String matching: KMP (prefix function), the Z-function, and rolling hashes (Rabin-Karp). |
 | `curriculum/` | One `Topic` record per concept: mental model, invariant, complexity, use cases, pitfalls, interview problems. |
 | `drills/` | Stub generation, grading and the review schedule. |
 | `Utils/` | Tracing (`trace.py`), empirical complexity (`complexity.py`), test contracts (`contracts.py`), generation (`sync.py`). |
