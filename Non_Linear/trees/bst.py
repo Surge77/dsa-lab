@@ -76,64 +76,56 @@ class BST:
 
     def insert(self, key: int) -> None:
         """
-        Insert a key into the BST.
+        Insert a key into the BST. Duplicates are ignored.
 
-        Args:
-            key (int): Value to insert.
+        Walks down from the root with a loop, so a degenerate (sorted-input)
+        tree of any height works; a recursive insert hits Python's recursion
+        limit at about 1000 levels.
 
         Time Complexity: O(h), where h = height of tree
-        Space Complexity: O(h), due to recursion stack
+        Space Complexity: O(1)
         """
-        def _insert(node: BSTNode | None, key: int) -> BSTNode:
-            if node is None:
-                return BSTNode(key)
-            if key < node.key:
-                node.left = _insert(node.left, key)
-            elif key > node.key:
-                node.right = _insert(node.right, key)
-            # If key == node.key, do nothing (no duplicates)
-            return node
-
-        self.root = _insert(self.root, key)
+        if self.root is None:
+            self.root = BSTNode(key)
+            return
+        current = self.root
+        while True:
+            if key < current.key:
+                if current.left is None:
+                    current.left = BSTNode(key)
+                    return
+                current = current.left
+            elif key > current.key:
+                if current.right is None:
+                    current.right = BSTNode(key)
+                    return
+                current = current.right
+            else:
+                return  # no duplicates
 
 
     def search(self, key: int) -> BSTNode | None:
         """
         Search for a key in the BST.
 
-        Args:
-            key (int): Value to search for.
-
         Returns:
             BSTNode | None: Node containing the key, or None if not found.
 
         Time Complexity: O(h), where h = height of tree
-        Space Complexity: O(h), due to recursion stack
+        Space Complexity: O(1)
         """
-        def _search(node: BSTNode | None, key: int) -> BSTNode | None:
-            if node is None:
-                return None
-            if key == node.key:
-                return node
-            if key < node.key:
-                return _search(node.left, key)
-            return _search(node.right, key)
-
-        return _search(self.root, key)
+        current = self.root
+        while current is not None and current.key != key:
+            current = current.left if key < current.key else current.right
+        return current
 
 
     def contains(self, key: int) -> bool:
         """
         Check if a key exists in the BST.
 
-        Args:
-            key (int): Value to check for.
-
-        Returns:
-            bool: True if key exists, False otherwise.
-
         Time Complexity: O(h), where h = height of tree
-        Space Complexity: O(h), due to recursion stack
+        Space Complexity: O(1)
         """
         return self.search(key) is not None
 
@@ -174,99 +166,82 @@ class BST:
 
     def delete(self, key: int) -> None:
         """
-        Delete a key from the BST.
+        Delete a key from the BST (no-op if absent).
 
-        Args:
-            key (int): Value to delete.
+        Find the node and its parent with a loop. A node with two children takes
+        its in-order successor's key, and the successor (which has no left
+        child) is unlinked instead.
 
         Time Complexity: O(h), where h = height of tree
-        Space Complexity: O(h), due to recursion stack
+        Space Complexity: O(1)
         """
+        parent, node = None, self.root
+        while node is not None and node.key != key:
+            parent, node = node, (node.left if key < node.key else node.right)
+        if node is None:
+            return
+        if node.left is not None and node.right is not None:
+            succ_parent, succ = node, node.right
+            while succ.left is not None:
+                succ_parent, succ = succ, succ.left
+            node.key = succ.key
+            parent, node = succ_parent, succ
+        child = node.left if node.left is not None else node.right
+        if parent is None:
+            self.root = child
+        elif parent.left is node:
+            parent.left = child
+        else:
+            parent.right = child
 
-        def _delete(node: BSTNode | None, key: int) -> BSTNode | None:
-            if node is None:
-                return None
-            if key < node.key:
-                node.left = _delete(node.left, key)
-            elif key > node.key:
-                node.right = _delete(node.right, key)
-            else:
-                # Node with only one child or no child
-                if node.left is None:
-                    return node.right
-                if node.right is None:
-                    return node.left
-                # Node with two children: Get inorder successor (min value in right subtree)
-                temp = node.right
-                while temp.left:
-                    temp = temp.left
-                node.key = temp.key  # Copy inorder successor's key
-                node.right = _delete(node.right, temp.key)  # Delete inorder successor
-            return node
-
-        self.root = _delete(self.root, key)
-
-    # Tree traversals
+    # Tree traversals. All iterative, with an explicit stack, so a skewed tree
+    # of any height is fine.
 
     def inorder(self) -> list[int]:
         """
-        Perform inorder traversal of the BST.
+        Inorder traversal (sorted order).
 
-        Returns:
-            list[int]: List of keys in sorted order.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h) for recursion stack, where h = height of tree
+        Time Complexity: O(n)
+        Space Complexity: O(h) for the explicit stack
         """
-        result = []
-        def _inorder(node: BSTNode | None):
-            if node:
-                _inorder(node.left)
-                result.append(node.key)
-                _inorder(node.right)
-        _inorder(self.root)
+        result, stack, node = [], [], self.root
+        while stack or node is not None:
+            while node is not None:
+                stack.append(node)
+                node = node.left
+            node = stack.pop()
+            result.append(node.key)
+            node = node.right
         return result
 
 
     def preorder(self) -> list[int]:
         """
-        Perform pre order traversal of the BST.
+        Preorder traversal (root, left, right).
 
-        Returns:
-            list[int]: List of keys in pre order (root, left, right) order.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(h) for the explicit stack
         """
-        result = []
-        def _preorder(node: BSTNode | None):
-            if node:
-                result.append(node.key)
-                _preorder(node.left)
-                _preorder(node.right)
-        _preorder(self.root)
+        result, stack = [], [self.root] if self.root else []
+        while stack:
+            node = stack.pop()
+            result.append(node.key)
+            if node.right:
+                stack.append(node.right)
+            if node.left:
+                stack.append(node.left)
         return result
 
 
 
     def postorder(self) -> list[int]:
         """
-        Perform postorder traversal of the BST.
+        Postorder traversal (left, right, root).
 
-        Returns:
-            list[int]: List of keys in postorder (left, right, root) order.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(h) for the explicit stack
         """
-        result = []
-        def _postorder(node: BSTNode | None):
-            if node:
-                _postorder(node.left)
-                _postorder(node.right)
-                result.append(node.key)
-        _postorder(self.root)
-        return result
+        return [node.key for node in _postorder_nodes(self.root)]
 
 
     def level_order(self) -> list[int]:
@@ -297,38 +272,25 @@ class BST:
 
     def height(self) -> int:
         """
-        Compute the height of the BST.
+        Height (max depth in edges) of the tree; -1 for an empty tree.
 
-        Returns:
-            int: Height (max depth) of the tree; -1 for empty tree.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(n) for the per-node heights
         """
-        def _height(node: BSTNode | None) -> int:
-            if node is None:
-                return -1  # By convention, empty subtree has height -1
-            left_height = _height(node.left)
-            right_height = _height(node.right)
-            return 1 + max(left_height, right_height)
-        return _height(self.root)
+        heights: dict[int, int] = {}
+        for node in _postorder_nodes(self.root):
+            heights[id(node)] = 1 + max(_get(heights, node.left), _get(heights, node.right))
+        return _get(heights, self.root)
 
 
     def count_nodes(self) -> int:
         """
         Count the total number of nodes in the BST.
 
-        Returns:
-            int: Total number of nodes in the tree.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(h)
         """
-        def _count(node: BSTNode | None) -> int:
-            if node is None:
-                return 0
-            return 1 + _count(node.left) + _count(node.right)
-        return _count(self.root)
+        return sum(1 for _ in _postorder_nodes(self.root))
 
 
     def is_empty(self) -> bool:
@@ -373,36 +335,22 @@ class BST:
         """
         Count the number of leaf nodes in the BST.
 
-        Returns:
-            int: Number of leaf nodes.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(h)
         """
-        def _leaf_count(node: BSTNode | None) -> int:
-            if node is None:
-                return 0
-            if node.left is None and node.right is None:
-                return 1
-            return _leaf_count(node.left) + _leaf_count(node.right)
-        return _leaf_count(self.root)
+        return sum(
+            1 for node in _postorder_nodes(self.root) if node.left is None and node.right is None
+        )
 
 
     def sum_nodes(self) -> int:
         """
-        Calculate the sum of all node keys in the BST.
+        Sum of all keys in the BST.
 
-        Returns:
-            int: Sum of all keys in the tree.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(h)
         """
-        def _sum(node: BSTNode | None) -> int:
-            if node is None:
-                return 0
-            return node.key + _sum(node.left) + _sum(node.right)
-        return _sum(self.root)
+        return sum(node.key for node in _postorder_nodes(self.root))
 
 
     def node_depth(self, key: int) -> int:
@@ -459,37 +407,21 @@ class BST:
 
     def is_balanced(self) -> bool:
         """
-        Check if the BST is height-balanced.
+        Check if the BST is height-balanced: at every node the heights of the
+        left and right subtrees differ by at most 1.
 
-        The absolute height difference of left subtree and right subtree must be 0 or 1 to be balanced according to the definition
+        Heights are computed bottom-up in one postorder pass.
 
-        For a node to be balanced:
-
-        Calculate the height of its left subtree (h_left)
-
-        Calculate the height of its right subtree (h_right)
-
-        abs(h_left - h_right)
-
-        Returns:
-            bool: True if balanced, False otherwise.
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(n) for the per-node heights
         """
-        def _check(node: BSTNode | None) -> tuple[bool, int]:
-            if node is None:
-                return True, -1  # (is_balanced, height)
-            left_balanced, left_height = _check(node.left)
-            right_balanced, right_height = _check(node.right)
-            balanced = (
-                left_balanced and
-                right_balanced and
-                abs(left_height - right_height) <= 1
-            )
-            return balanced, 1 + max(left_height, right_height)
-        balanced, _ = _check(self.root)
-        return balanced
+        heights: dict[int, int] = {}
+        for node in _postorder_nodes(self.root):
+            left, right = _get(heights, node.left), _get(heights, node.right)
+            if abs(left - right) > 1:
+                return False
+            heights[id(node)] = 1 + max(left, right)
+        return True
 
 
     def lowest_common_ancestor(self, key1: int, key2: int) -> BSTNode | None:
@@ -536,25 +468,18 @@ class BST:
 
     def diameter(self) -> int:
         """
-        Calculate the diameter (longest path between any two nodes) of the BST.
+        Diameter: the number of edges on the longest path between any two nodes.
 
-        Returns:
-            int: Diameter of the tree (number of edges in the longest path).
-
-        Time Complexity: O(n), where n = number of nodes
-        Space Complexity: O(h), due to recursion stack (h = height of tree)
+        Time Complexity: O(n)
+        Space Complexity: O(n) for the per-node heights
         """
-        def _diameter(node: BSTNode | None) -> tuple[int, int]:
-            if node is None:
-                return -1, 0  # (height, diameter)
-            left_height, left_diameter = _diameter(node.left)
-            right_height, right_diameter = _diameter(node.right)
-            curr_height = 1 + max(left_height, right_height)
-            # Path through current node = left_height + right_height + 2
-            curr_diameter = max(left_diameter, right_diameter, left_height + right_height + 2)
-            return curr_height, curr_diameter
-        _, dia = _diameter(self.root)
-        return dia
+        heights: dict[int, int] = {}
+        best = 0
+        for node in _postorder_nodes(self.root):
+            left, right = _get(heights, node.left), _get(heights, node.right)
+            best = max(best, left + right + 2)
+            heights[id(node)] = 1 + max(left, right)
+        return best
 
 
     def serialize(self) -> list[int | None]:
@@ -610,10 +535,12 @@ class BST:
         bst = BST()
         bst.root = root
         queue = [root]
+        front = 0
         idx = 1  # Index in data list
 
-        while queue and idx < len(data):
-            current = queue.pop(0)
+        while front < len(queue) and idx < len(data):
+            current = queue[front]
+            front += 1
             # Left child
             if idx < len(data) and data[idx] is not None:
                 current.left = BSTNode(data[idx])
@@ -626,3 +553,23 @@ class BST:
             idx += 1
 
         return bst
+
+
+def _postorder_nodes(root: BSTNode | None):
+    """Yield the nodes of a tree in postorder, iteratively (no recursion limit)."""
+    stack: list[tuple[BSTNode, bool]] = [(root, False)] if root else []
+    while stack:
+        node, children_done = stack.pop()
+        if children_done:
+            yield node
+            continue
+        stack.append((node, True))
+        if node.right:
+            stack.append((node.right, False))
+        if node.left:
+            stack.append((node.left, False))
+
+
+def _get(heights: dict[int, int], node: BSTNode | None) -> int:
+    """Height of an already-visited node, -1 for an empty subtree."""
+    return -1 if node is None else heights[id(node)]

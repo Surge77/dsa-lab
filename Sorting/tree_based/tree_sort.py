@@ -47,28 +47,47 @@ class TreeNode:
         self.right = None
 
 def insert(root, val):
-    """Insert a value into BST (allows duplicates on right)."""
+    """
+    Insert a value into the BST and return the root. Equal values go right,
+    which keeps them in arrival order and makes the sort stable.
+
+    A loop, not recursion: sorted input builds a chain as tall as the input,
+    and a recursive insert would hit Python's recursion limit near 1000.
+    """
+    node = TreeNode(val)
     if root is None:
-        return TreeNode(val)
-    if val < root.val:
-        root.left = insert(root.left, val)
-    else:
-        root.right = insert(root.right, val)
-    return root
+        return node
+    current = root
+    while True:
+        if val < current.val:
+            if current.left is None:
+                current.left = node
+                return root
+            current = current.left
+        else:
+            if current.right is None:
+                current.right = node
+                return root
+            current = current.right
 
 def inorder_traversal(root, res):
-    """Append the in-order traversal of BST to res."""
-    if root:
-        inorder_traversal(root.left, res)
-        res.append(root.val)
-        inorder_traversal(root.right, res)
+    """Append the in-order traversal of the BST to res, with an explicit stack."""
+    stack, node = [], root
+    while stack or node is not None:
+        while node is not None:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        res.append(node.val)
+        node = node.right
 
 def tree_sort(arr):
     """
     Sorts a list using Tree Sort (BST).
     Time Complexity: O(N log N) average, O(N^2) worst (unbalanced)
-    Space Complexity: O(N) for tree
-    Stable: No (BST does not preserve order of duplicates)
+    Space Complexity: O(N) for the tree
+    Stable: this version happens to be (equal values go right, so they come out
+    in arrival order), but tree sort in general is not, so the drill does not require it
     """
     root = None
     for num in arr:

@@ -206,12 +206,11 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# dsa-lab: personal study state
-#   Your drill attempts and your spaced-repetition history are personal working
-#   files, not part of the library. Delete these two lines if you want progress
-#   to sync across machines via git.
+# dsa-lab: drill attempts are scratch files and stay local. The review history,
+# .drill_history.json, is deliberately not ignored: `git add` and commit it
+# after a session and push, and a fresh clone picks up your schedule. Add it
+# here if you would rather keep it private.
 drills/attempts/
-.drill_history.json
 
 # External-sort scratch output. These used to be committed at the repo root
 # because the demos wrote into the working directory; they now use temp dirs,

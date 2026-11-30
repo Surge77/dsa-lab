@@ -7,14 +7,16 @@ loses a streak, you stop believing the tool and stop using it.
 """
 
 import ast
+import dataclasses
 import json
+import pathlib
 from datetime import date, timedelta
 
 import pytest
 
 import curriculum
 from drills import stubs
-from drills.grade import grade
+from drills.grade import grade, pytest_args_for
 from drills.schedule import FAIL_INTERVAL_DAYS, INTERVALS, History, Record
 
 SAMPLE_SLUGS = ["quick_sort", "binary_search", "stack", "min_heap", "trie", "bst"]
@@ -335,31 +337,67 @@ def test_grading_reports_a_missing_entry_point(tmp_path):
     assert any("bubble_sort" in failure for failure in result.failures)
 
 
-def test_ungradable_topics_say_so_rather_than_failing(tmp_path):
-    """
-    A predicate-style search cannot use the array contract.
+UBIQUITOUS = (
+    "def ubiquitous_binary_search(predicate, lo, hi):\n"
+    "    while lo < hi:\n"
+    "        mid = lo + (hi - lo) // 2\n"
+    "        if predicate(mid):\n"
+    "            hi = mid\n"
+    "        else:\n"
+    "            lo = mid + 1\n"
+    "    return lo\n"
+)
 
-    Reporting 'not automatically graded' is honest; reporting FAIL would be a lie
-    that trains the wrong reflex.
+
+def test_predicate_search_is_graded_by_its_own_tests(tmp_path):
+    """
+    A predicate-style search cannot use the array contract, so its curriculum
+    entry names the tests in test_searching.py that grade it instead.
     """
     topic = curriculum.get("ubiquitous_binary_search")
     path = tmp_path / "ubiquitous.py"
-    path.write_text(
-        "def ubiquitous_binary_search(predicate, lo, hi):\n"
-        "    while lo < hi:\n"
-        "        mid = lo + (hi - lo) // 2\n"
-        "        if predicate(mid):\n"
-        "            hi = mid\n"
-        "        else:\n"
-        "            lo = mid + 1\n"
-        "    return lo\n",
-        encoding="utf-8",
-    )
-
+    path.write_text(UBIQUITOUS, encoding="utf-8")
     result = grade(topic, path)
-    assert result.graded is False
-    assert result.note
+    assert result.graded and result.passed, result.failures
 
+    path.write_text(UBIQUITOUS.replace("hi = mid\n", "hi = mid - 1\n"), encoding="utf-8")
+    result = grade(topic, path)
+    assert result.graded and not result.passed
+
+
+def test_an_empty_test_selection_is_not_graded_rather_than_failed(tmp_path):
+    """
+    pytest exits with code 5 when it collects nothing. That proves nothing about
+    the attempt, so it must read 'not graded', never FAIL (which is what the
+    empty test_my_array.py used to produce for a perfect attempt).
+    """
+    topic = dataclasses.replace(
+        curriculum.get("stack"), tests=["Tests/test_stack.py", "-k", "no_such_test_name"]
+    )
+    result = grade(topic, pathlib.Path(topic.path))
+    assert result.graded is False
+    assert "collected no tests" in (result.note or "")
+
+
+@pytest.mark.parametrize(
+    "topic",
+    [t for t in curriculum.ALL_TOPICS if not t.is_sort and not (t.is_search and not t.tests)],
+    ids=lambda t: t.slug,
+)
+def test_every_structure_has_tests_the_drill_can_run(topic):
+    """Every non-sort topic outside the shared search contract has a test selection."""
+    args = pytest_args_for(topic)
+    assert args, f"{topic.slug}: add Tests/test_{topic.slug}.py or a `tests` entry"
+    files = [a.split("::")[0] for a in args if a.endswith(".py") or "::" in a]
+    assert files and all(pathlib.Path(f).exists() for f in files), args
+
+
+def test_a_reference_structure_passes_its_own_grading():
+    """The reference implementations are what the drill measures against."""
+    for slug in ("my_array", "directed_graph", "binary_tree_lca"):
+        topic = curriculum.get(slug)
+        result = grade(topic, pathlib.Path(topic.path))
+        assert result.graded and result.passed, (slug, result.failures, result.note)
 
 def test_cli_explains_that_it_needs_a_source_checkout(tmp_path, monkeypatch, capsys):
     import drill

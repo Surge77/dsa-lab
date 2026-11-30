@@ -73,15 +73,17 @@ class MinHeap(Generic[T]):
         #  The new value might be smaller than its parent, which would break the min-heap property, so we move it up until order is restored.
 
 
-    def extract_min(self) -> T | None:
+    def extract_min(self) -> T:
         """
         Remove and return the minimum element from the heap.
+        Raises IndexError on an empty heap. Returning None instead would be
+        ambiguous: None is a legal value to store, and a caller that forgets
+        the check would carry a silent None forward.
         Time Complexity: O(log n)
         Space Complexity: O(1)
         """
-        # Handle empty heap
         if not self.data:
-            return None
+            raise IndexError("extract_min from an empty heap")
         min_val = self.data[0] # Stores the first element from the list which is minimum
         last_val = self.data.pop() # Removes the last element and stores it
         if self.data:
@@ -91,15 +93,45 @@ class MinHeap(Generic[T]):
         return min_val # after restoring the heap order return the value you removed
 
 
-    def get_min(self) -> T | None:
+    def get_min(self) -> T:
         """
         Get the minimum element without removing it.
+        Raises IndexError on an empty heap. Returning None instead would be
+        ambiguous: None is a legal value to store, and a caller that forgets
+        the check would carry a silent None forward.
         Time Complexity: O(1)
         Space Complexity: O(1)
         """
         if not self.data:
-            return None
+            raise IndexError("get_min from an empty heap")
         return self.data[0]
+
+    def replace(self, value: T) -> T:
+        """
+        Pop the minimum and push `value` in one O(log n) sift-down: cheaper than
+        extract_min followed by insert (heapq.heapreplace). The returned value
+        may be larger than `value`.
+
+        Raises IndexError on an empty heap.
+        """
+        if not self.data:
+            raise IndexError("replace on an empty heap")
+        smallest = self.data[0]
+        self.data[0] = value
+        self._bubble_down(0)
+        return smallest
+
+    def heapify(self, elements: list[T]) -> None:
+        """
+        Replace the contents with `elements`, arranged as a min-heap in O(n).
+
+        Sift down every parent from the last one to the root. Most nodes sit
+        near the bottom and move at most a level or two, which is why the total
+        is O(n), not the O(n log n) of n inserts.
+        """
+        self.data = list(elements)
+        for i in reversed(range(len(self.data) // 2)):
+            self._bubble_down(i)
 
 
     def _bubble_up(self, index: int) -> None:

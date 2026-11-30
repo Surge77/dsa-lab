@@ -90,14 +90,14 @@ class MaxHeap(Generic[T]):
           parent = (index - 1) // 2
 
 
-    def extract_max(self) -> T | None:
+    def extract_max(self) -> T:
       """
       Remove and return the maximum element from the heap.
       Time Complexity: O(log n)
       Space Complexity: O(1)
       """
       if not self.data:
-          return None
+          raise IndexError("extract_max from an empty heap")  # None would be ambiguous
       max_val = self.data[0]
       last_val = self.data.pop()
       if self.data:
@@ -130,14 +130,14 @@ class MaxHeap(Generic[T]):
 
 
     # In most heap implementations, peek() and get_max() (or top()) are actually the same method under different names.
-    def get_max(self) -> T | None:
+    def get_max(self) -> T:
       """
       Return the maximum element from the heap without removing it.
       Time Complexity: O(1)
       Space Complexity: O(1)
       """
       if not self.data:
-          return None
+          raise IndexError("get_max from an empty heap")
       return self.data[0]
 
 

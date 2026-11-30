@@ -22,6 +22,7 @@ SOURCE_DIRS = ["Linear", "Hash", "Non_Linear", "Searching", "Sorting"]
 
 # Files deliberately not treated as standalone concepts, with the reason.
 NOT_CONCEPTS = {
+    "Non_Linear/graphs/dfs_iter.py",  # shared iterative-DFS helper, not a concept
     "Non_Linear/graphs/undirected/undirected_graph_algorithms.py",
     "Non_Linear/graphs/undirected/undirected_graph_utils.py",
 }

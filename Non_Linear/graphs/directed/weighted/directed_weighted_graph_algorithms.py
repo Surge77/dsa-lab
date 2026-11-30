@@ -1,4 +1,6 @@
 from Linear.arrays import MyArray as Array
+from Non_Linear.graphs.dfs_iter import dfs_orders, reaches
+from Non_Linear.graphs.dfs_iter import weighted_neighbours as _neighbours
 from Non_Linear.graphs.directed.weighted.directed_weighted_graph_base import DirectedWeightedGraph
 
 INF = float('inf')
@@ -47,68 +49,29 @@ def bfs(graph: DirectedWeightedGraph, start: int) -> Array:
 
 def dfs(graph: DirectedWeightedGraph, start: int) -> Array:
     """
-    Depth-First Search (DFS) for directed weighted graph.
-    Ignores weights.
-
-    Args:
-        graph (DirectedWeightedGraph): The graph instance.
-        start (int): Starting vertex.
+    Depth-First Search; ignores weights. Iterative (see dfs_iter.py), so it is
+    not limited by Python's recursion limit.
 
     Returns:
-        Array: DFS traversal order.
+        Array: vertices in the order DFS first visits them.
 
     Time Complexity: O(V + E)
     """
     graph._validate_vertex(start)
-    V = graph.vertex_count()
-
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    result = Array()
-
-    def dfs_recursive(node: int):
-        visited.set(node, True)
-        result.append(node)
-        for i in range(len(graph.adj[node])):
-            neighbor, _ = graph.adj[node].get(i)
-            if not visited.get(neighbor):
-                dfs_recursive(neighbor)
-
-    dfs_recursive(start)
-    return result
+    visited = [False] * graph.vertex_count()
+    preorder, _ = dfs_orders(_neighbours(graph), start, visited)
+    return _array(preorder)
 
 
 def has_path(graph: DirectedWeightedGraph, u: int, v: int) -> bool:
     """
-    Check if there is a path from u to v using DFS.
+    Check if there is a path from u to v (iterative DFS that stops at v).
 
     Time Complexity: O(V + E)
     """
     graph._validate_vertex(u)
     graph._validate_vertex(v)
-
-    if u == v:
-        return True
-
-    V = graph.vertex_count()
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    def dfs_check(node: int):
-        visited.set(node, True)
-        if node == v:
-            return True
-        for i in range(len(graph.adj[node])):
-            neighbor, _ = graph.adj[node].get(i)
-            if not visited.get(neighbor):
-                if dfs_check(neighbor):
-                    return True
-        return False
-
-    return dfs_check(u)
+    return reaches(_neighbours(graph), u, v, graph.vertex_count())
 
 
 def _transpose(graph: DirectedWeightedGraph) -> DirectedWeightedGraph:
@@ -126,7 +89,10 @@ def _transpose(graph: DirectedWeightedGraph) -> DirectedWeightedGraph:
 
 def connected_components(graph: DirectedWeightedGraph) -> Array:
     """
-    Find strongly connected components (SCCs) using Kosaraju's algorithm.
+    Find strongly connected components (SCCs) using Kosaraju's algorithm:
+    order vertices by DFS finishing time, then DFS the transpose in reverse
+    finishing order; each tree of the second pass is one SCC. Both passes are
+    iterative.
 
     Returns:
         Array: Each element is an Array representing a strongly connected component.
@@ -134,47 +100,18 @@ def connected_components(graph: DirectedWeightedGraph) -> Array:
     Time Complexity: O(V + E)
     """
     V = graph.vertex_count()
-    visited = Array()
-    for _ in range(V):
-        visited.append(False)
-
-    stack = Array()
-
-    def fill_order(u: int):
-        visited.set(u, True)
-        for i in range(len(graph.adj[u])):
-            v, _ = graph.adj[u].get(i)
-            if not visited.get(v):
-                fill_order(v)
-        stack.append(u)
-
-    for i in range(V):
-        if not visited.get(i):
-            fill_order(i)
+    visited = [False] * V
+    order: list[int] = []
+    for u in range(V):
+        if not visited[u]:
+            order.extend(dfs_orders(_neighbours(graph), u, visited)[1])
 
     g_transpose = _transpose(graph)
-
-    for i in range(V):
-        visited.set(i, False)
-
+    visited = [False] * V
     scc_list = Array()
-
-    def dfs_collect(u: int, component: Array):
-        visited.set(u, True)
-        component.append(u)
-        for i in range(len(g_transpose.adj[u])):
-            v, _ = g_transpose.adj[u].get(i)
-            if not visited.get(v):
-                dfs_collect(v, component)
-
-    while len(stack) > 0:
-        u = stack.get(len(stack) - 1)
-        stack.delete(len(stack) - 1)
-        if not visited.get(u):
-            component = Array()
-            dfs_collect(u, component)
-            scc_list.append(component)
-
+    for u in reversed(order):
+        if not visited[u]:
+            scc_list.append(_array(dfs_orders(_neighbours(g_transpose), u, visited)[0]))
     return scc_list
 
 
@@ -302,3 +239,9 @@ def floyd_warshall(graph: DirectedWeightedGraph) -> Array:
                     dist.get(i).set(j, dist.get(i).get(k) + dist.get(k).get(j))
 
     return dist
+
+def _array(values) -> Array:
+    result = Array()
+    for value in values:
+        result.append(value)
+    return result

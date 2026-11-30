@@ -195,3 +195,10 @@ def test_kruskal_on_a_disconnected_graph_returns_a_forest():
 
     assert total == 2
     assert len(mst_edges) == 2
+
+
+def test_union_reports_whether_it_merged(ds):
+    assert ds.union(0, 1) is True
+    assert ds.union(1, 0) is False
+    assert ds.union(1, 2) is True
+    assert ds.union(0, 2) is False
