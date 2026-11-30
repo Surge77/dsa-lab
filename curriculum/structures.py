@@ -422,6 +422,7 @@ STRUCTURE_TOPICS = [
         family="Structures / trees",
         module="Non_Linear.trees.binary_tree",
         entry="BinaryTree.lowest_common_ancestor",
+        tests=["Tests/test_binary_tree.py", "-k", "lowest_common_ancestor"],
         doc="docs/binary_tree_lca.md",
         mental_model=(
             "The deepest node that has both targets in its subtree. Recurse down; "
@@ -683,6 +684,7 @@ STRUCTURE_TOPICS = [
         family="Structures / graphs",
         module="Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_base",
         entry="UndirectedWeightedGraph",
+        tests=["Tests/test_weighted_graphs.py", "Tests/test_weighted_graph_utils.py"],
         also_covers=[
             "Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_algorithms",
             "Non_Linear.graphs.undirected.weighted.undirected_weighted_graph_advanced",
@@ -725,6 +727,7 @@ STRUCTURE_TOPICS = [
         family="Structures / graphs",
         module="Non_Linear.graphs.directed.weighted.directed_weighted_graph_base",
         entry="DirectedWeightedGraph",
+        tests=["Tests/test_weighted_graphs.py", "Tests/test_weighted_graph_utils.py"],
         also_covers=[
             "Non_Linear.graphs.directed.weighted.directed_weighted_graph_algorithms",
             "Non_Linear.graphs.directed.weighted.directed_weighted_graph_advanced",

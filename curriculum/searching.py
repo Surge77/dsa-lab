@@ -284,6 +284,7 @@ SEARCHING_TOPICS = [
         family="Searching / binary",
         module="Searching.binary_search_family.rotated_binary_search",
         entry="rotated_binary_search",
+        tests=["Tests/test_searching.py", "-k", "rotated_binary_search"],
         mental_model=(
             "A sorted array rotated at an unknown pivot. Crucially, at least one "
             "half of any window is still properly sorted. Identify which half "
@@ -387,6 +388,7 @@ SEARCHING_TOPICS = [
         family="Searching / advanced",
         module="Searching.advanced.ubiquitous_binary_search",
         entry="ubiquitous_binary_search",
+        tests=["Tests/test_searching.py", "-k", "ubiquitous_binary_search"],
         mental_model=(
             "The general form, and the one worth memorising. Given a monotone "
             "predicate over a range (false...false, true...true), find the first "
@@ -426,6 +428,7 @@ SEARCHING_TOPICS = [
         family="Searching / advanced",
         module="Searching.advanced.sublist_search",
         entry="sublist_search",
+        tests=["Tests/test_searching.py", "-k", "sublist"],
         mental_model=(
             "Does this sequence appear contiguously inside that one? Anchor at "
             "each position in the main list and walk both forward together. The "
@@ -459,6 +462,7 @@ SEARCHING_TOPICS = [
         family="Searching / tree",
         module="Searching.tree_search_family.astar",
         entry="astar_tree_search",
+        tests=["Tests/test_searching.py", "-k", "astar"],
         mental_model=(
             "Best-first search ordered by f = g + h: g is the cost already paid, "
             "h is an estimate of the cost remaining. Pure g is Dijkstra; pure h "

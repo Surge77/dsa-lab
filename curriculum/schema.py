@@ -60,6 +60,11 @@ class Topic:
     # coverage test so helper modules do not each need their own Topic.
     also_covers: list[str] = field(default_factory=list)
 
+    # The pytest arguments the drill runs to grade an attempt at this topic, when
+    # they are not the default `Tests/test_<slug>.py` — e.g. a shared test file
+    # narrowed with `-k`. The attempt is substituted for `module` while they run.
+    tests: list[str] = field(default_factory=list)
+
     # Tri-state: True, False, or None where the question does not apply.
     stable: bool | None = None
     in_place: bool | None = None
