@@ -13,13 +13,16 @@ Add a concept in one of the family modules and it appears in all four places.
 """
 
 from curriculum.advanced_structures import ADVANCED_STRUCTURE_TOPICS
+from curriculum.dynamic_programming import DP_TOPICS
 from curriculum.graph_algorithms import GRAPH_ALGORITHM_TOPICS
+from curriculum.number_theory import NUMBER_THEORY_TOPICS
 from curriculum.range_queries import RANGE_QUERY_TOPICS
 from curriculum.schema import Complexity, Topic
 from curriculum.searching import SEARCHING_TOPICS
 from curriculum.sorting import SORTING_TOPICS
 from curriculum.strings import STRING_TOPICS
 from curriculum.structures import STRUCTURE_TOPICS
+from curriculum.techniques import TECHNIQUE_TOPICS
 
 __all__ = [
     "Complexity",
@@ -40,6 +43,9 @@ ALL_TOPICS: list[Topic] = [
     *SORTING_TOPICS,
     *SEARCHING_TOPICS,
     *STRING_TOPICS,
+    *TECHNIQUE_TOPICS,
+    *DP_TOPICS,
+    *NUMBER_THEORY_TOPICS,
 ]
 
 BY_SLUG: dict[str, Topic] = {t.slug: t for t in ALL_TOPICS}

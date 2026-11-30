@@ -406,3 +406,13 @@ def test_cli_explains_that_it_needs_a_source_checkout(tmp_path, monkeypatch, cap
     monkeypatch.setattr(grading, "TESTS_DIR", tmp_path / "missing")
     assert drill.main(["--list"]) == 2
     assert "source checkout" in capsys.readouterr().err
+
+
+def test_extra_topics_are_never_scheduled_unasked():
+    """Sleep sort and friends stay drillable by name but never come up on their own."""
+    history = History({})
+    due = history.due_topics()
+    assert due, "a fresh history should have unseen core topics to offer"
+    assert not any(topic.is_extra for topic in due)
+    assert curriculum.get("bogosort").is_extra
+    assert not curriculum.get("quick_sort").is_extra
