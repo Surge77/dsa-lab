@@ -3,7 +3,7 @@
 # Pins are the newest releases at least two weeks old when last updated.
 pytest==9.2.0
 pytest-cov==7.1.0
-ruff==0.17.5
+ruff==0.17.6
 # transitive, held back to releases at least two weeks old
-coverage==7.17.3
+coverage==7.17.4
 packaging==26.3
