@@ -25,7 +25,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # Exact versions; requirements-dev.txt is the hash-locked install used by CI.
-dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.5"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6"]
 
 [project.scripts]
 dsa-drill = "drill:main"
